@@ -2,6 +2,8 @@ import type {
   Web_Api_Torrent,
   Web_Api_VpnConnection,
 } from '@/types/web/api.d.ts';
+import type { Web_Components_TorrentFilter } from '@/types/web/components.d.ts';
+import type { Web_TorrentLibrary_SummarizeTorrentAddBatch_Returns } from '@/types/web/torrent-library.d.ts';
 
 /**
  * Torrent Library.
@@ -49,3 +51,13 @@ export type Tests_Web_TorrentLibrary_CreateTorrent_TotalSize = number;
 export type Tests_Web_TorrentLibrary_CreateTorrent_Labels = string[];
 export type Tests_Web_TorrentLibrary_CreateTorrent_Changes = Partial<Web_Api_Torrent>;
 export type Tests_Web_TorrentLibrary_CreateTorrent_Returns = Web_Api_Torrent;
+
+/**
+ * Torrent Library.
+ *
+ * @since 2.4.3
+ */
+export type Tests_Web_TorrentLibrary_Filters = Web_Components_TorrentFilter[];
+export type Tests_Web_TorrentLibrary_Matched = Record<string, number[]>;
+export type Tests_Web_TorrentLibrary_StateTorrent = Web_Api_Torrent;
+export type Tests_Web_TorrentLibrary_Summary = Web_TorrentLibrary_SummarizeTorrentAddBatch_Returns;

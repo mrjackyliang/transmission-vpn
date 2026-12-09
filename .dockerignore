@@ -112,6 +112,54 @@ DerivedData
 Pods
 **/Pods
 
+#############################
+#### Tooling - AI Agents ####
+#############################
+.aider*
+**/.aider*
+.amazonq
+**/.amazonq
+.antigravity
+**/.antigravity
+.claude
+**/.claude
+.cline
+**/.cline
+.codex
+**/.codex
+.codex-artifacts
+**/.codex-artifacts
+.continue
+**/.continue
+.cursor
+**/.cursor
+.gemini
+**/.gemini
+.graphifyignore
+**/.graphifyignore
+.junie
+**/.junie
+.kilocode
+**/.kilocode
+.opencode
+**/.opencode
+.playwright-mcp
+**/.playwright-mcp
+.roo
+**/.roo
+.windsurf
+**/.windsurf
+graphify-out
+**/graphify-out
+
+###############################
+#### Tooling - Claude Code ####
+###############################
+docs/superpowers
+**/docs/superpowers
+.worktrees
+**/.worktrees
+
 ########################
 #### Tooling - Vite ####
 ########################
@@ -146,6 +194,5 @@ worker-configuration.d.ts
 apps/docs
 assets
 conventions
-graphify-out
 .integration-state.*
 .openvpn-integration-state.*

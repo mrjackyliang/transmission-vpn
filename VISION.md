@@ -2,111 +2,145 @@
 
 ## Purpose
 
+### Origin
+
+Transmission VPN began as a Synology-specific script that connected Transmission through a
+host-managed VPN. That approach was tied to one NAS environment and was not a suitable foundation
+for a portable product, so the project became a purpose-built Docker image.
+
 ### Problem Statement
 
-The original Transmission VPN project is a Synology-specific script that connects
-Transmission through a host-managed VPN. That approach is tied to one NAS environment
-and is not a suitable foundation for a modern, portable product.
-
-The replacement will be a purpose-built Docker image that combines Transmission with
-VPN routing and leak protection. Existing combined Transmission and VPN images prove
-the need, but they can expose a large configuration surface and an interface that feels
-more operational than approachable.
-
-The project also needs a maintained web experience. `transmission-web-control` provides
-useful day-to-day functionality but is deprecated, so it should be treated only as a
-functional reference rather than reused or carried forward.
+Running Transmission safely behind a VPN usually means a host script tied to one platform, or a
+combined Transmission and VPN image with a large configuration surface and an interface that feels
+more operational than approachable. `transmission-web-control` provides useful day-to-day
+functionality but is deprecated, so it serves only as a functional reference.
 
 ### Target Audience
 
-- **Self-hosters** - People who want Transmission traffic isolated behind a VPN without
+- **Self-hosters** — People who want Transmission traffic isolated behind a VPN without
   assembling and supervising several containers themselves.
-- **Home-server and NAS users** - People moving beyond appliance-specific scripts who
-  still want a straightforward deployment and familiar torrent-management workflow.
-- **Security-conscious Transmission users** - People who value fail-closed networking
-  and understandable status information more than a long list of optional features.
+- **Home-server and NAS users** — People moving beyond appliance-specific scripts who still want
+  a straightforward deployment and familiar torrent-management workflow.
+- **Security-conscious Transmission users** — People who value fail-closed networking and
+  understandable status information more than a long list of optional features.
 
 ### Value Proposition
 
-Transmission VPN provides one focused container for several isolated Transmission and
-OpenVPN or WireGuard connections, with one modern web interface. It combines safe
-defaults and familiar workflows with the operational depth experienced users expect,
-organizing advanced capabilities instead of removing them for visual simplicity.
+Transmission VPN provides one focused container for several isolated Transmission and OpenVPN or
+WireGuard connections, with one modern web interface. It combines safe defaults and familiar
+workflows with the operational depth experienced users expect, organizing advanced capabilities
+instead of removing them for visual simplicity.
 
 ## Product Direction
 
 ### Principles
 
-- **Familiar first** - Core navigation and torrent actions should feel immediately
-  recognizable to current Transmission users without copying an outdated theme.
-- **Professional depth** - The interface should preserve complete torrent, session, and
-  diagnostic workflows instead of equating modern design with fewer capabilities.
-- **Calm by default** - The main interface should emphasize torrent state, transfer
-  progress, VPN health, and the actions people use most often without hiding deeper
-  controls.
-- **Advanced without disorder** - Advanced controls should remain available through
-  purposeful grouping, contextual help, and progressive disclosure.
-- **Safety should be visible** - VPN connection and leak-protection state should be easy
-  to understand without requiring users to read logs.
-- **Functionality before novelty** - The modern theme should preserve the useful daily
-  capabilities currently supplied by `transmission-web-control`, then improve their
-  presentation rather than adding novelty for its own sake.
+- **Familiar first** — Core navigation and torrent actions should feel immediately recognizable
+  to Transmission users without copying an outdated theme or making the interface unfamiliar
+  just to look different.
+- **Professional depth** — The interface preserves complete torrent, session, and diagnostic
+  workflows, including the functional depth users expect from `transmission-web-control`, instead
+  of equating modern design with fewer capabilities.
+- **Calm by default** — The main interface emphasizes torrent state, transfer progress, VPN
+  health, and the most frequent actions without hiding deeper controls.
+- **Advanced without disorder** — Advanced controls stay available through purposeful grouping,
+  contextual help, and progressive disclosure.
+- **Safety should be visible** — VPN connection and leak-protection state are understandable from
+  the main experience, never only from logs.
+- **Functionality before novelty** — Modernization improves presentation of useful daily
+  capabilities rather than adding novelty for its own sake.
+- **Reliability first** — Reliable Transmission-through-VPN operation comes before optional
+  integrations.
+- **Short common paths** — Common setup stays short, with safe defaults and clear validation,
+  and routine settings live in persistent UI configuration rather than environment variables.
 
 ### Scope
 
-- A portable Docker image rather than a Synology-specific host script.
-- One or more VPN connections at once, each with its own Transmission, OpenVPN or
-  WireGuard tunnel, and fail-closed traffic path.
+- A portable Docker image rather than a platform-specific host script.
+- One or more VPN connections at once, each with its own Transmission, OpenVPN or WireGuard
+  tunnel, and fail-closed traffic path.
 - s6-overlay supervision for container initialization, services, and shutdown.
 - A bundled, maintained web interface with a modern but familiar visual language.
 - UI-managed Transmission, provider, endpoint, and health configuration.
-- PureVPN, Private Internet Access, IPVanish, NordVPN, Surfshark, IVPN, Mullvad, and
-  custom provider paths, over OpenVPN or WireGuard as each provider supports.
+- PureVPN, Private Internet Access, IPVanish, NordVPN, Surfshark, IVPN, Mullvad, and custom
+  provider paths, over OpenVPN or WireGuard as each provider supports.
 - Persistent configuration and download storage suitable for self-hosted deployments.
 - Clear combined and per-connection VPN and Transmission health reporting.
-- Alerts to services such as ntfy, Telegram, Discord, and email when a VPN connection
-  drops or recovers and when torrents finish or fail.
-- An opt-in HTTP and SOCKS5 web proxy, behind its own usernames and passwords, that lets
-  each login use a selected VPN connection under the same fail-closed rules as
-  Transmission.
+- Alerts to services such as ntfy, Telegram, Discord, and email when a VPN connection drops or
+  recovers and when torrents finish or fail.
+- An opt-in HTTP and SOCKS5 web proxy, behind its own usernames and passwords, that lets each
+  login use a selected VPN connection under the same fail-closed rules as Transmission.
 - Torrent profiles: every torrent belongs to one profile that owns its VPN connection and
-  download folder and supplies labels, paused state, seeding, speed, priority, peer, and
-  queue options; named profiles match torrent names, while the Default profile catches
-  everything unmatched.
+  download folder and supplies labels, paused state, seeding, speed, priority, peer, and queue
+  options; named profiles match torrent names, while the Default profile catches everything
+  unmatched.
+- Export and import of selected configuration, including bringing over an existing Transmission
+  setup.
+- Account security with passkeys and an authenticator app.
 - Multi-architecture image publishing for common home-server platforms.
 
 ### Explicit Non-Goals
 
-- Preserving the implementation or assumptions of the legacy Synology script.
-- Matching every feature exposed by larger competing Transmission and VPN images.
-- Carrying forward or forking the deprecated `transmission-web-control` codebase.
+- Preserving the implementation or assumptions of the legacy Synology script, including its
+  paths, services, VPN identifiers, and scheduling.
+- Matching every feature exposed by larger competing Transmission and VPN images merely to
+  lengthen a feature list.
+- Carrying forward or forking the deprecated `transmission-web-control` codebase or visual design.
 - Flattening every advanced control onto the primary torrent-management screen.
 - Shipping a tunnel type before it passes the same fail-closed verification as OpenVPN.
+- Adding provider-specific behavior before its lifecycle and UI can stay maintainable.
 
 ## Product Design
 
 ### Core Capabilities
 
-The product combines per-connection Transmission daemons, VPN routing and leak
-protection, supervised container services, a control API, persistent validated
-configuration, a maintained first-party web interface, and alert notifications.
+The product combines per-connection Transmission daemons, VPN routing and leak protection,
+supervised container services, a control API, persistent validated configuration, a maintained
+first-party web interface, and alert notifications.
+
+The interface is a full-capability client, not a visually minimal one. It covers:
+
+- Adding torrent files and URLs, including drag and drop.
+- Torrent filtering, search, saved labels, and Default and named torrent profiles.
+- Batch start, stop, verify, remove, profile change, and queue operations.
+- File selection and priority, peers, trackers, options, and activity details.
+- Complete supported Transmission session settings, grouped and validated rather than presented
+  as an unstructured property dump.
+- Session statistics, speed controls, queue rules, ratios, and peer-port controls.
+- Multiple blocklist sources with schedules, merge results, update status, and errors.
+- VPN provider setup, endpoint pools, connection state, DNS, health, and diagnostics.
+- Setting provenance and lock state, access security, and configuration export and import.
 
 ### User Experience
 
-Common torrent actions and VPN protection state stay visible, while complete settings
-and diagnostic workflows remain available through clear grouping and progressive
-disclosure.
+Common torrent actions and VPN protection state stay visible, while complete settings and
+diagnostic workflows remain available through clear grouping and progressive disclosure.
+
+- Core torrent actions, filtering, queue visibility, speed information, and transfer progress
+  stay easy to locate.
+- VPN state is a first-class status surface, not a separate diagnostic afterthought, and VPN
+  failure, fallback routing, or degraded protection is never hidden behind logs alone.
+- Not every setting belongs on the primary torrent-management screen. Advanced settings use
+  grouping, sensible defaults, contextual explanation, and progressive disclosure without removing
+  expert controls.
+- Visual modernization improves hierarchy, readability, responsiveness, and accessibility rather
+  than adding decoration.
+
+### Domain Model
+
+<!-- Define the durable entities, relationships, states, or concepts that shape the product. Use a diagram or table when it improves clarity. -->
 
 ## Positioning
 
 ### Alternatives
 
-- [s6-overlay](https://github.com/just-containers/s6-overlay) provides the process
-  supervision and lifecycle model.
-- [Transmission RPC specification](https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md)
-  defines the daemon control surface.
-- [Transmission Web Control](https://github.com/ronggang/transmission-web-control/wiki)
-  is a functional reference only.
+- **Combined Transmission and VPN images** — Prove the need and offer broad feature lists, at the
+  cost of a large environment-variable surface.
+- **Separate Transmission and VPN containers** — Flexible for people willing to assemble and
+  supervise several containers themselves.
+- **Host-managed VPN scripts** — Work on the platform they were written for, such as the original
+  Synology script.
+- **`transmission-web-control`** — Useful day-to-day torrent workflows, but deprecated.
 
 ### Differentiators
 
@@ -120,52 +154,40 @@ disclosure.
 
 ## Risks and Future
 
+### Risks
+
+<!-- Record assumptions, technical constraints, adoption risks, or product risks that could materially affect success. -->
+
 ### Open Questions
 
-Do not treat these items as decided until their dedicated planning session. Later
-product sessions should decide:
-
-- Managed-document serialization beyond the initial versioned JSON contract.
+- Managed-document serialization beyond the version 1 JSON document.
 - Compatibility exceptions required by specific third-party Transmission clients.
 - Which additional OpenVPN or WireGuard providers ship next, how provider catalogs are
-  distributed and updated over time, and the automatic provider catalog refresh
-  cadence.
+  distributed and updated over time, and the automatic provider catalog refresh cadence.
 - Which automatic provider-specific forwarded-port integrations ship first.
-- Container registry targets beyond the initial Nova publishing choice.
-- Which remaining advanced workflows in the roadmap below enter each release.
+- Container registry targets beyond Docker Hub and GitHub Container Registry.
+- Which remaining interface workflows in the roadmap enter each release.
 - The exact browser support range, localization strategy, and plugin or extension model.
 
-These choices must preserve the accepted boundaries in `PROJECT_RULES.md`. Resolving
-one should update this file and `PROJECT_RULES.md` before implementation depends on it.
+Answers must preserve the boundaries in `PROJECT_RULES.md`.
 
 ### Roadmap
 
-#### Delivery Sequence
-
-1. Establish the s6 service skeleton, storage layout, and fail-closed network tests.
-2. Implement the versioned configuration contract and control API boundary.
-3. Add custom OpenVPN profiles, maintained provider catalogs, and endpoint pools.
-4. Integrate Transmission and its version-aware RPC adapter.
-5. Maintain the functional UI inventory as production screens are implemented.
-6. Build and verify the React interface against the real control API contracts.
-7. Complete reconnect, migration, security, and multi-architecture release testing.
-
-#### Interface Depth Still to Add
-
-These workflows remain part of the product boundary but are not represented as complete
-controls in the first production interface slice:
+Interface workflows still to add:
 
 - Large-list virtualization and saved compound filters.
 - Alternate speed controls and direct peer-management actions beyond peer telemetry.
-- Full session capability negotiation and any advanced Transmission setting not yet in
-  the application registry.
+- Full session capability negotiation and any advanced Transmission setting not yet in the
+  setting registry.
 - Blocklist merge history.
-- Storage capacity validation, configuration export and backup, migration preview,
-  rollback history, and guided recovery actions.
-- Deeper VPN health and DNS diagnostics, endpoint-pool policy editing, and future
-  provider capability screens.
-- Browser compatibility certification, localization, keyboard shortcuts, and extension
-  points.
+- Storage capacity validation, rollback history, and guided recovery actions.
+- Deeper VPN health and DNS diagnostics, endpoint-pool policy editing, and provider capability
+  screens.
+- Browser compatibility certification, localization, keyboard shortcuts, and extension points.
+
+### Success Criteria
+
+<!-- Describe the observable outcomes that would indicate the project is succeeding or failing. -->
 
 ## Marketing Copy
 
@@ -175,34 +197,37 @@ A familiar Transmission experience, secured behind a VPN.
 
 ### Elevator Pitch
 
-Transmission VPN is a focused Docker image that runs several isolated Transmission and
-VPN connections and makes their health easy to understand. It pairs leak-conscious
-networking with a modern web interface that keeps familiar torrent workflows close at
-hand. The project chooses clear defaults and thoughtful progressive disclosure instead
-of competing on the number of switches it can expose.
+Transmission VPN is a focused Docker image that runs several isolated Transmission and VPN
+connections and makes their health easy to understand. It pairs leak-conscious networking with a
+modern web interface that keeps familiar torrent workflows close at hand. The project chooses
+clear defaults and thoughtful progressive disclosure instead of competing on the number of
+switches it can expose.
 
 ### Key Features
 
-- **Several VPN connections** - Runs one Transmission and isolated fail-closed tunnel
-  per connection, with a default for **Default profile** and unmatched adds plus shared DNS.
-- **Modern familiar interface** - Reimagines the useful workflows associated with
-  `transmission-web-control` in a maintained, full-capability interface that still feels
-  like Transmission.
-- **Visible connection health** - Surfaces combined and per-connection VPN and
-  torrent-service state so users can see what is protected, partial, or blocked.
-- **Alerts when it matters** - Sends a notification when a VPN connection drops or
-  comes back and when a torrent finishes or fails, through ntfy, Telegram, Discord,
-  email, and other services.
-- **Torrent profiles** - Gives every torrent one profile that owns its VPN connection and
-  unique folder, plus reusable label, seeding, speed, priority, peer, and queue settings.
-- **Private-network web proxy** - Lets each authenticated HTTP or SOCKS5 login select a
-  VPN connection or follow the default.
-- **Separate remote app logins** - Gives each Transmission-compatible app its own RPC
-  username and password and one combined torrent view across connections.
-- **UI-owned configuration** - Moves routine Transmission, VPN, and provider settings out
-  of long environment-variable lists and into validated, persistent controls.
-- **Portable container delivery** - Replaces host-specific scripting with a repeatable,
+- **Several VPN connections** — Runs one Transmission and isolated fail-closed tunnel per
+  connection, with a default for **Default profile** and unmatched adds plus shared DNS.
+- **Modern familiar interface** — Reimagines the useful workflows associated with
+  `transmission-web-control` in a maintained, full-capability interface that still feels like
+  Transmission.
+- **Visible connection health** — Surfaces combined and per-connection VPN and torrent-service
+  state so users can see what is protected, partial, or blocked.
+- **Alerts when it matters** — Sends a notification when a VPN connection drops or comes back and
+  when a torrent finishes or fails, through ntfy, Telegram, Discord, email, and other services.
+- **Torrent profiles** — Gives every torrent one profile that owns its VPN connection and unique
+  folder, plus reusable label, seeding, speed, priority, peer, and queue settings.
+- **Private-network web proxy** — Lets each authenticated HTTP or SOCKS5 login select a VPN
+  connection or follow the default.
+- **Separate remote app logins** — Gives each Transmission-compatible app its own RPC username
+  and password and one combined torrent view across connections.
+- **UI-owned configuration** — Moves routine Transmission, VPN, and provider settings out of long
+  environment-variable lists and into validated, persistent controls.
+- **Portable container delivery** — Replaces host-specific scripting with a repeatable,
   multi-architecture Docker image.
+
+### Voice
+
+<!-- Record words, phrases, claims, or tones that product and documentation copy should use or avoid. -->
 
 ## Glossary
 
@@ -222,12 +247,21 @@ of competing on the number of switches it can expose.
 | Label                    | A free-form torrent tag that can change without changing its profile, folder, or VPN connection.                |
 | RPC login                | A remote app's username and generated password, accepted only by the compatible RPC route.                      |
 | Notification destination | One place alerts go, such as an ntfy topic, a Telegram chat, or an email inbox, with the events it receives.    |
-| Legacy project           | The current Synology-oriented script implementation retained only as behavioral and historical reference.       |
+| Legacy project           | The Synology-oriented script this project replaced, kept only as a behavioral reference.                        |
 
 ## Additional Vision Notes
 
-### Current Context
+### Feature Admission
 
-> The runtime architecture and maintained feature inventory are defined in
-> `PROJECT_RULES.md`. The responsive first-party interface uses React and TypeScript
-> with a custom visual system.
+A proposed feature enters the product only when all of the following are true:
+
+1. It solves a clear user problem within Transmission, VPN safety, or container operation.
+2. Its default behavior is understandable without reading implementation details.
+3. It does not weaken fail-closed networking or make protection state ambiguous.
+4. It fits the primary interface cleanly or can sit behind purposeful progressive disclosure.
+5. Its maintenance cost is justified by regular use rather than theoretical flexibility.
+6. Its API contract, responsive states, empty and error states, authorization boundary, and
+   relevant safety behavior are verified before the workflow is listed as implemented.
+
+Advanced capabilities are added when they solve a demonstrated need and can be presented through
+strong information hierarchy and progressive disclosure.

@@ -34,15 +34,19 @@ import type {
   Tests_Web_TorrentLibrary_DefaultProfileTorrent,
   Tests_Web_TorrentLibrary_DownloadingTorrent,
   Tests_Web_TorrentLibrary_ErrorTorrent,
+  Tests_Web_TorrentLibrary_Filters,
   Tests_Web_TorrentLibrary_Finished,
   Tests_Web_TorrentLibrary_FirstTorrent,
   Tests_Web_TorrentLibrary_Hash,
   Tests_Web_TorrentLibrary_LocalError,
+  Tests_Web_TorrentLibrary_Matched,
   Tests_Web_TorrentLibrary_NewYorkTorrent,
   Tests_Web_TorrentLibrary_OrdinaryPausedTorrent,
   Tests_Web_TorrentLibrary_OtherConnectionTorrent,
   Tests_Web_TorrentLibrary_ProfiledTorrent,
   Tests_Web_TorrentLibrary_SameConnectionTorrent,
+  Tests_Web_TorrentLibrary_StateTorrent,
+  Tests_Web_TorrentLibrary_Summary,
   Tests_Web_TorrentLibrary_TorontoTorrent,
   Tests_Web_TorrentLibrary_Torrents,
   Tests_Web_TorrentLibrary_TrackerError,
@@ -425,6 +429,223 @@ describe('torrent library organization', () => {
     )).toEqual(['“Ubuntu 26.10” appears on PIA Toronto and Mullvad New York.']);
 
     expect(torrents).toHaveLength(2);
+
+    return;
+  });
+
+  it('lists a duplicate on three connections and skips errors it cannot name', () => {
+    const hash: Tests_Web_TorrentLibrary_Hash = 'b'.repeat(40);
+    const loneHash: Tests_Web_TorrentLibrary_Hash = 'c'.repeat(40);
+    const torrents: Tests_Web_TorrentLibrary_Torrents = [
+      createTorrent(1, '/data/downloads', 100, [], {
+        hashString: hash,
+        name: 'Debian 14',
+      }),
+      createTorrent(2, '/data/downloads', 100, [], {
+        connectionId: 'vpc-0000000000000001',
+        hashString: hash,
+        name: 'Debian 14',
+      }),
+      createTorrent(3, '/data/downloads', 100, [], {
+        connectionId: 'vpc-0000000000000002',
+        hashString: hash,
+        name: 'Debian 14',
+      }),
+      createTorrent(4, '/data/downloads', 100, [], {
+        hashString: loneHash,
+        name: 'Lone',
+      }),
+      createTorrent(5, '/data/downloads', 100, [], {
+        connectionId: 'vpc-ffffffffffffffff',
+        hashString: loneHash,
+        name: 'Lone',
+      }),
+    ];
+
+    expect(duplicateTorrentNotices(
+      [
+        'tracker-timeout',
+        'duplicate-torrent:',
+        `duplicate-torrent:${hash.toUpperCase()}`,
+        `duplicate-torrent:${loneHash}`,
+        `duplicate-torrent:${'d'.repeat(40)}`,
+      ],
+      torrents,
+      [
+        createConnection('vpc-0000000000000000', 'PIA Toronto', 0),
+        createConnection('vpc-0000000000000001', 'Mullvad New York', 1),
+        createConnection('vpc-0000000000000002', 'Proton Zurich', 2),
+      ],
+    )).toEqual(['“Debian 14” appears on PIA Toronto, Mullvad New York, and Proton Zurich.']);
+
+    return;
+  });
+
+  it('matches each torrent to the library filters it belongs to', () => {
+    const torrents: Tests_Web_TorrentLibrary_Torrents = [
+      createTorrent(1, '/data/downloads', 100, [], {
+        rateDownload: 10,
+        status: 4,
+      }),
+      createTorrent(2, '/data/downloads', 100, [], { status: 2 }),
+      createTorrent(3, '/data/downloads', 100, [], {
+        rateUpload: 5,
+        status: 6,
+      }),
+      createTorrent(4, '/data/downloads', 100, [], {
+        error: 2,
+        needsProfile: {
+          profileIds: ['tpr-0123456789abcdef'],
+        },
+      }),
+      createTorrent(5, '/data/downloads', 100, [], {
+        error: 3,
+        status: 3,
+      }),
+    ];
+    const filters: Tests_Web_TorrentLibrary_Filters = [
+      'active',
+      'checking',
+      'downloading',
+      'seeding',
+      'paused',
+      'needs-profile',
+      'warning',
+      'error',
+      'all',
+    ];
+    const matched: Tests_Web_TorrentLibrary_Matched = Object.fromEntries(filters.map((filter) => {
+      return [
+        filter,
+        torrents.filter((torrent) => torrentMatchesFilter(torrent, filter)).map((torrent) => torrent['id']),
+      ];
+    }));
+
+    expect(matched).toEqual({
+      'active': [
+        1,
+        3,
+      ],
+      'all': [
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+      'checking': [2],
+      'downloading': [
+        1,
+        5,
+      ],
+      'error': [5],
+      'needs-profile': [4],
+      'paused': [4],
+      'seeding': [3],
+      'warning': [4],
+    });
+
+    return;
+  });
+
+  it('names tracker trouble and every torrent state', () => {
+    const torrent: Tests_Web_TorrentLibrary_StateTorrent = createTorrent(1, '/data/downloads', 100);
+
+    expect(describeTrackerIssue(torrent)).toBeNull();
+
+    expect(describeTrackerIssue({
+      ...torrent,
+      error: 1,
+    })).toEqual({
+      label: 'Tracker warning',
+      reply: 'The tracker gave no reply.',
+    });
+
+    expect(describeTrackerIssue({
+      ...torrent,
+      error: 2,
+      errorString: 'Torrent not registered',
+    })).toEqual({
+      label: 'Tracker not working',
+      reply: 'The tracker replied “Torrent not registered”.',
+    });
+
+    expect(describeTorrentState({
+      ...torrent,
+      error: 3,
+    })).toEqual({
+      label: 'Error',
+      tone: 'error',
+    });
+
+    expect(describeTorrentState({
+      ...torrent,
+      error: 3,
+      errorString: 'No space left on device',
+    })['label']).toBe('No space left on device');
+
+    expect([
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      9,
+    ].map((status) => describeTorrentState({
+      ...torrent,
+      status,
+    }))).toEqual([
+      {
+        label: 'Paused',
+        tone: 'paused',
+      },
+      {
+        label: 'Waiting to verify',
+        tone: 'queued',
+      },
+      {
+        label: 'Waiting to download',
+        tone: 'queued',
+      },
+      {
+        label: 'Downloading',
+        tone: 'downloading',
+      },
+      {
+        label: 'Waiting to seed',
+        tone: 'queued',
+      },
+      {
+        label: 'Seeding',
+        tone: 'seeding',
+      },
+      {
+        label: 'Unknown',
+        tone: 'paused',
+      },
+    ]);
+
+    expect(describeTorrentState({
+      ...torrent,
+      percentDone: 1,
+    })['label']).toBe('Finished');
+
+    return;
+  });
+
+  it('counts a single torrent without a plural', () => {
+    const added: Tests_Web_TorrentLibrary_Summary = summarizeTorrentAddBatch(['added']);
+
+    expect(added).toEqual({
+      detail: '1 torrent added.',
+      title: 'Torrents added',
+    });
+
+    expect(summarizeTorrentAddBatch(['failed'])).toEqual({
+      detail: '1 torrent failed.',
+      title: 'No torrents were added',
+    });
 
     return;
   });

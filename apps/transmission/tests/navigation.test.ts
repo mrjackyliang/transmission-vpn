@@ -514,5 +514,156 @@ describe('console navigation', () => {
     return;
   });
 
+  it('hides what the role cannot open and describes sheet and More rows', () => {
+    const detailedItem: Web_Navigation_Item = {
+      description: 'Everything about this container',
+      groups: [
+        {
+          id: 'general',
+          label: 'General',
+          pages: [{
+            count: 2,
+            description: 'Ports and folders',
+            icon: 'settings',
+            id: 'settings',
+            label: 'Settings',
+          }],
+        },
+        {
+          id: 'settings',
+          label: 'Settings',
+          pages: [{
+            id: 'notifications',
+            label: 'Notifications',
+          }],
+        },
+      ],
+      icon: 'settings',
+      id: 'settings',
+      isGroup: true,
+      label: 'Settings',
+    };
+    const plainItem: Web_Navigation_Item = {
+      groups: [{
+        id: 'access',
+        label: 'Remote apps',
+        pages: [{
+          description: 'Logins and tokens',
+          id: 'access',
+          label: 'Remote apps',
+        }],
+      }],
+      icon: 'key',
+      id: 'access',
+      label: 'Remote apps',
+    };
+    const bareItem: Web_Navigation_Item = {
+      groups: [{
+        id: 'notifications',
+        label: 'Notifications',
+        pages: [{
+          id: 'notifications',
+          label: 'Notifications',
+        }],
+      }],
+      icon: 'bell',
+      id: 'notifications',
+      label: 'Notifications',
+    };
+    const visible: Web_Navigation_Items = visibleNavigationItems([
+      {
+        ...plainItem,
+        permission: 'tokens:write',
+      },
+      {
+        ...bareItem,
+        groups: [{
+          id: 'notifications',
+          label: 'Notifications',
+          pages: [{
+            id: 'notifications',
+            label: 'Notifications',
+            permission: 'notifications:write',
+          }],
+        }],
+      },
+      detailedItem,
+    ], (permission) => permission === 'settings:write');
+    const moreLevel: Web_Navigation_SheetLevel = createMoreNavSheetLevel([
+      detailedItem,
+      plainItem,
+      bareItem,
+    ]);
+    const sheetLevel: Web_Navigation_SheetLevel = createNavSheetLevel(detailedItem, 'More');
+    const fixture: Tests_Web_Navigation_HistoryFixture = createHistoryBrowser('/settings');
+
+    expect(visible.map((item) => item['id'])).toEqual(['settings']);
+
+    expect(moreLevel['groups']).toMatchObject([{
+      rows: [
+        {
+          count: 2,
+          description: 'Everything about this container',
+          id: 'settings',
+        },
+        {
+          description: 'Logins and tokens',
+          id: 'access',
+          view: 'access',
+        },
+        {
+          id: 'notifications',
+          view: 'notifications',
+        },
+      ],
+    }]);
+
+    expect(moreLevel['groups'].flatMap((group) => group['rows']).at(2)).not.toHaveProperty('description');
+
+    expect(sheetLevel).toMatchObject({
+      groups: [
+        {
+          label: 'General',
+          rows: [{
+            count: 2,
+            description: 'Ports and folders',
+            id: 'general-settings',
+          }],
+        },
+        {
+          rows: [{
+            icon: 'settings',
+            id: 'settings-notifications',
+          }],
+        },
+      ],
+      parentTitle: 'More',
+    });
+
+    expect(sheetLevel['groups'].at(1)).not.toHaveProperty('label');
+
+    expect(phoneTabs([
+      plainItem,
+      bareItem,
+    ])).toEqual({
+      more: [],
+      tabs: [
+        plainItem,
+        bareItem,
+      ],
+    });
+
+    expect(() => firstNavigationView({
+      ...bareItem,
+      groups: [],
+    })).toThrow('A navigation item needs at least one visible page.');
+
+    pushNavigationPath(fixture['browser'], '/settings');
+
+    expect(fixture['entries']).toEqual(['/settings']);
+
+    return;
+  });
+
   return;
 });
