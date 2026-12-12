@@ -1,5 +1,11 @@
 # transmission-vpn-app-transmission
 
+## 2.4.4 - 2026-12-12
+
+### UPDATED
+- Documentation dependency `glob` to 15.0.3.
+- Nova 0.62.1 and `@cbnventures/docusaurus-preset-nova` 0.62.1, refreshing GitHub publish workflows and documentation conventions.
+
 ## 2.4.3 - 2026-12-09
 
 ### UPDATED
