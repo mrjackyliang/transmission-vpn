@@ -37,7 +37,7 @@ if [ "${service_status}" != true ]; then
   nova_log ERROR healthcheck 's6 service web-proxy is down.'
   exit 1
 fi
-if ! http_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 4 --request GET "http://127.0.0.1:22602/api/v1/health/live")"; then
+if ! http_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 9 --request GET "http://127.0.0.1:22602/api/v1/health/live")"; then
   nova_log ERROR healthcheck 'GET /api/v1/health/live failed.'
   exit 1
 fi

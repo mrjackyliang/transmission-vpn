@@ -1,5 +1,14 @@
 # transmission-vpn-app-transmission
 
+## 2.4.5 - 2026-12-12
+
+### UPDATED
+- Docker healthcheck startup budget to 15 minutes (--start-period=810s, --timeout=10s), HTTP health probe timeout to 9 seconds, and health and logs documentation to match.
+- Nova 0.62.2 and Docusaurus Preset Nova 0.62.2, refreshing Docker conventions.
+
+### REMOVED
+- Foundation test assertions on the Nova-generated Dockerfile HEALTHCHECK and CMD lines.
+
 ## 2.4.4 - 2026-12-12
 
 ### UPDATED

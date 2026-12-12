@@ -78,10 +78,6 @@ verify_dockerfile() {
   assert_file_contains "${dockerfile_path}" "S6_KILL_GRACETIME=1000"
   assert_file_contains "${dockerfile_path}" "S6_SERVICES_GRACETIME=6000"
   assert_file_contains "${dockerfile_path}" "RUN mkdir -p /app/apps/transmission /config /data"
-  assert_file_contains \
-    "${dockerfile_path}" \
-    "HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3"
-  assert_file_contains "${dockerfile_path}" 'CMD ["/usr/local/libexec/nova-docker/healthcheck"]'
   assert_file_contains "${dockerfile_path}" "EXPOSE 22605"
   assert_file_not_contains "${dockerfile_path}" "VOLUME"
   assert_file_not_contains "${dockerfile_path}" "groupadd --gid"

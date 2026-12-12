@@ -317,7 +317,7 @@ EXPOSE 9091
 EXPOSE 22602
 EXPOSE 22605
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=810s --retries=3 \
   CMD ["/usr/local/libexec/nova-docker/healthcheck"]
 
 STOPSIGNAL SIGTERM

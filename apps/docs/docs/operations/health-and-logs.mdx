@@ -22,7 +22,7 @@ Use Docker health, the health routes, and the authenticated status route to tell
 
 ## Docker health check
 
-The image's <Terminology title="Docker's every-30-seconds check that the container is OK" to="/docs/reference/terminology#health-and-notifications">health check</Terminology> starts after 30 seconds, runs every 30 seconds, times out after 5 seconds, and marks the container unhealthy after 3 failed checks. It verifies that all five long-running s6 services are up, then sends `GET /api/v1/health/live` to port 22602 and requires a successful response.
+The image's <Terminology title="Docker's every-30-seconds check that the container is OK" to="/docs/reference/terminology#health-and-notifications">health check</Terminology> has an 810-second (13.5-minute) startup grace period, runs every 30 seconds, times out after 10 seconds (with a 9-second HTTP request limit), and marks the container unhealthy after 3 consecutive failed checks (up to 15 minutes total during startup). It verifies that all five long-running s6 services are up, then sends `GET /api/v1/health/live` to port 22602 and requires a successful response.
 
 ```bash
 docker compose ps
