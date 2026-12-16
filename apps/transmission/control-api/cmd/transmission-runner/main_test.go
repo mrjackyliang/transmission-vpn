@@ -603,6 +603,11 @@ func TestFakeTransmissionDaemonProcess(testingObject *testing.T) {
 		return
 	}
 
+	// The signal handler must exist before the RPC port can report readiness, or an
+	// early SIGTERM would kill the process without recording its stop event.
+	stopping := make(chan os.Signal, 1)
+	signal.Notify(stopping, syscall.SIGINT, syscall.SIGTERM)
+
 	listener, err := net.Listen("tcp4", "127.0.0.1:"+strconv.Itoa(rpcPort))
 	if err != nil {
 		panic(err)
@@ -633,8 +638,6 @@ func TestFakeTransmissionDaemonProcess(testingObject *testing.T) {
 		_ = server.Serve(listener)
 	}()
 
-	stopping := make(chan os.Signal, 1)
-	signal.Notify(stopping, syscall.SIGINT, syscall.SIGTERM)
 	<-stopping
 	signal.Stop(stopping)
 	_ = server.Close()

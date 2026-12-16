@@ -1,5 +1,10 @@
 # transmission-vpn-app-transmission
 
+## 2.4.7 - 2026-12-16
+
+### FIXED
+- The Transmission runner's daemon list test has its fake daemon listen for the stop signal before opening its RPC port, so a stop sent right after the daemon reports ready is now always recorded instead of occasionally killing it first and failing the test.
+
 ## 2.4.6 - 2026-12-16
 
 ### UPDATED

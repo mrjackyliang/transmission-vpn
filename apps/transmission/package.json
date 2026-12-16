@@ -1,6 +1,6 @@
 {
   "name": "transmission-vpn-app-transmission",
-  "version": "2.4.6",
+  "version": "2.4.7",
   "license": "MIT",
   "type": "module",
   "private": true,
