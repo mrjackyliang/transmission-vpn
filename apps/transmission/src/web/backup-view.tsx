@@ -1788,6 +1788,14 @@ export const BackupView = (): Web_BackupView_BackupView_Returns => {
         busy={shellBusy}
         currentStep={(step === 'confirm') ? 'review' : step}
         description={(step === 'importing') ? 'You can close this dialog without stopping the import.' : 'Bring settings and torrents into this Transmission.'}
+        focusKey={(
+          step === 'importing'
+          && progressJob !== null
+          && (
+            progressJob['status'] === 'completed'
+            || progressJob['status'] === 'failed'
+          )
+        ) ? 'importing-finished' : step}
         hideNavigation={step === 'confirm' || step === 'importing'}
         nextDisabled={nextDisabled}
         nextIcon={(step === 'review') ? 'upload' : undefined}

@@ -28,6 +28,7 @@ import {
   torrentNameFromLink,
   torrentNameMatchesPattern,
 } from '@/web/torrent-profile-matcher.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type {
@@ -67,6 +68,7 @@ import type {
   Web_AddTorrentDialog_AddTorrentDialog_Connections,
   Web_AddTorrentDialog_AddTorrentDialog_DefaultProfile,
   Web_AddTorrentDialog_AddTorrentDialog_DefaultsKey,
+  Web_AddTorrentDialog_AddTorrentDialog_DialogRef,
   Web_AddTorrentDialog_AddTorrentDialog_DialogTitle,
   Web_AddTorrentDialog_AddTorrentDialog_DragActive,
   Web_AddTorrentDialog_AddTorrentDialog_DragActiveState,
@@ -719,6 +721,8 @@ export const AddTorrentDialog = (props: Web_AddTorrentDialog_AddTorrentDialog_Pr
     singleSource,
   ]);
 
+  const dialogRef: Web_AddTorrentDialog_AddTorrentDialog_DialogRef = useDialogFocus(open);
+
   useEscapeKey(onClose, open === true && submitting === false);
 
   if (open === false) {
@@ -1081,7 +1085,9 @@ export const AddTorrentDialog = (props: Web_AddTorrentDialog_AddTorrentDialog_Pr
         aria-labelledby="add-torrent-title"
         aria-modal="true"
         className={(sources.length > 1) ? 'dialog dialog-wide' : 'dialog'}
+        ref={dialogRef}
         role="dialog"
+        tabIndex={-1}
       >
         <div className="dialog-heading">
           <div>

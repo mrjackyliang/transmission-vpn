@@ -1,5 +1,13 @@
 # transmission-vpn-app-transmission
 
+## 2.4.6 - 2026-12-16
+
+### UPDATED
+- Nova and Docusaurus preset to 0.65.0. The documentation site shows a CookieGate privacy banner and a Your Privacy Choices button, loading analytics only after visitors allow them.
+
+### FIXED
+- Keep keyboard focus trapped inside the topmost open dialog or sheet, wrap Tab and Shift+Tab cleanly across non-tabbable boundaries, skip disabled and hidden fields on open, restore focus to the opener (or fall back to the page heading when the opener is gone or disabled), wire focus management and step/results transitions across all dashboard dialogs, alertdialogs, and the backup import wizard, add keyboard focus styling and accessible labels for the account menu and backup file chooser, and label toast dismiss buttons for screen readers.
+
 ## 2.4.5 - 2026-12-12
 
 ### UPDATED

@@ -25,6 +25,7 @@ import {
   torrentNameMatchesPattern,
   torrentPatternsOverlap,
 } from '@/web/torrent-profile-matcher.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type {
@@ -50,6 +51,7 @@ import type {
   Web_TorrentProfileDialog_TorrentProfileDialog_DefaultConnection,
   Web_TorrentProfileDialog_TorrentProfileDialog_DefaultConnectionName,
   Web_TorrentProfileDialog_TorrentProfileDialog_DefaultProfile,
+  Web_TorrentProfileDialog_TorrentProfileDialog_DialogRef,
   Web_TorrentProfileDialog_TorrentProfileDialog_DownloadDirectory,
   Web_TorrentProfileDialog_TorrentProfileDialog_DownloadDirectoryState,
   Web_TorrentProfileDialog_TorrentProfileDialog_DownloadLimit,
@@ -68,6 +70,7 @@ import type {
   Web_TorrentProfileDialog_TorrentProfileDialog_LabelsState,
   Web_TorrentProfileDialog_TorrentProfileDialog_Mode,
   Web_TorrentProfileDialog_TorrentProfileDialog_MoveConfirmation,
+  Web_TorrentProfileDialog_TorrentProfileDialog_MoveConfirmationDialogRef,
   Web_TorrentProfileDialog_TorrentProfileDialog_MoveConfirmationState,
   Web_TorrentProfileDialog_TorrentProfileDialog_MoveResults,
   Web_TorrentProfileDialog_TorrentProfileDialog_MoveResultsState,
@@ -338,6 +341,9 @@ export const TorrentProfileDialog = (props: Web_TorrentProfileDialog_TorrentProf
     profile,
   ]);
 
+  const dialogRef: Web_TorrentProfileDialog_TorrentProfileDialog_DialogRef = useDialogFocus(open);
+  const moveConfirmationDialogRef: Web_TorrentProfileDialog_TorrentProfileDialog_MoveConfirmationDialogRef = useDialogFocus(open === true && moveConfirmation !== null, (moveResults === null) ? 'confirm' : 'results');
+
   useEscapeKey(onClose, (
     open === true
     && busy === false
@@ -511,7 +517,7 @@ export const TorrentProfileDialog = (props: Web_TorrentProfileDialog_TorrentProf
 
   return (
     <div className="dialog-backdrop profile-editor-backdrop" role="presentation">
-      <section aria-labelledby="torrent-profile-title" aria-modal="true" className="dialog dialog-wide" role="dialog">
+      <section aria-labelledby="torrent-profile-title" aria-modal="true" className="dialog dialog-wide" ref={dialogRef} role="dialog" tabIndex={-1}>
         <div className="dialog-heading">
           <div>
             <h2 id="torrent-profile-title">{title}</h2>
@@ -832,7 +838,7 @@ export const TorrentProfileDialog = (props: Web_TorrentProfileDialog_TorrentProf
 
       {(moveConfirmation === null) ? null : (
         <div className="dialog-backdrop dialog-backdrop-stacked" role="presentation">
-          <section aria-labelledby="move-profile-torrents-title" aria-modal="true" className="dialog dialog-small dialog-stacked" role="alertdialog">
+          <section aria-labelledby="move-profile-torrents-title" aria-modal="true" className="dialog dialog-small dialog-stacked" ref={moveConfirmationDialogRef} role="alertdialog" tabIndex={-1}>
             <div className="dialog-heading">
               <div>
                 <h2 id="move-profile-torrents-title">

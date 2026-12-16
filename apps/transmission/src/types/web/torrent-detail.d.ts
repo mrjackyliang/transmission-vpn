@@ -2,6 +2,7 @@ import type {
   Dispatch,
   FormEvent,
   ReactElement,
+  RefObject,
   SetStateAction,
 } from 'react';
 
@@ -169,6 +170,7 @@ export type Web_TorrentDetail_TorrentDetail_SetAllPriorities = (priority: Web_To
 export type Web_TorrentDetail_TorrentDetail_SetAllPriorities_NextDrafts = Web_Components_TorrentFileDrafts;
 export type Web_TorrentDetail_TorrentDetail_SetAllPriorities_Index = string;
 export type Web_TorrentDetail_TorrentDetail_SetAllPriorities_Draft = Web_Components_TorrentFileDraft;
+export type Web_TorrentDetail_TorrentDetail_ResolutionDialogRef = RefObject<HTMLElement | null>;
 export type Web_TorrentDetail_TorrentDetail_TabLabels = Record<Web_Components_TorrentDetail_Tab, string>;
 export type Web_TorrentDetail_TorrentDetail_AssignedProfile = Web_Api_TorrentProfile | undefined;
 export type Web_TorrentDetail_TorrentDetail_DetailConnectionId = string | undefined;

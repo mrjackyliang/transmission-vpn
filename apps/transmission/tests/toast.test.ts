@@ -23,7 +23,9 @@ import type {
   Tests_Web_Toast_NotificationCall,
   Tests_Web_Toast_NotificationOn,
   Tests_Web_Toast_NotyfMocks,
+  Tests_Web_Toast_QuerySelectorAll,
   Tests_Web_Toast_SuccessNotification,
+  Tests_Web_Toast_Toast_NamesTheToastSDismissButtonForScreenReaders_DismissButton,
   Tests_Web_Toast_VisibleToast,
   Tests_Web_Toast_VisibleToasts,
 } from '../src/types/tests/web/toast.test.d.ts';
@@ -150,7 +152,7 @@ describe('toast', () => {
     const toasts: Tests_Web_Toast_VisibleToasts = [];
 
     vi.stubGlobal('document', {
-      querySelectorAll: vi.fn(() => toasts),
+      querySelectorAll: vi.fn<Tests_Web_Toast_QuerySelectorAll>((selector) => ((selector === '.notyf__toast') ? toasts : [])),
     });
 
     notyfMocks['success'].mockImplementation(() => {
@@ -213,6 +215,24 @@ describe('toast', () => {
     expect(notyfMocks['success'].mock.invocationCallOrder[0]).toBeLessThan(notyfMocks['dismissAll'].mock.invocationCallOrder[1] ?? 0);
 
     expect(notyfMocks['dismissAll'].mock.invocationCallOrder[1]).toBeLessThan(notyfMocks['error'].mock.invocationCallOrder[0] ?? 0);
+
+    return;
+  });
+
+  it('names the toast\'s dismiss button for screen readers', () => {
+    const dismissButton: Tests_Web_Toast_Toast_NamesTheToastSDismissButtonForScreenReaders_DismissButton = {
+      setAttribute: vi.fn(),
+    };
+
+    vi.stubGlobal('document', {
+      querySelectorAll: vi.fn<Tests_Web_Toast_QuerySelectorAll>((selector) => ((selector.includes('notyf__dismiss-btn') === true) ? [dismissButton] : [])),
+    });
+
+    showToast('Saved.', true);
+
+    expect(dismissButton['setAttribute']).toHaveBeenCalledWith('aria-label', 'Dismiss');
+
+    expect(dismissButton['setAttribute']).toHaveBeenCalledWith('type', 'button');
 
     return;
   });

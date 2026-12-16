@@ -8,6 +8,8 @@ import type {
   Web_Toast_HideVisibleToasts_Returns,
   Web_Toast_HideVisibleToasts_Toast,
   Web_Toast_HideVisibleToasts_Toasts,
+  Web_Toast_NameDismissButtons_Buttons,
+  Web_Toast_NameDismissButtons_Returns,
   Web_Toast_NotyfInstance,
   Web_Toast_SetToastErrorFormatter_Formatter,
   Web_Toast_SetToastErrorFormatter_Returns,
@@ -43,6 +45,31 @@ const hideVisibleToasts = (): Web_Toast_HideVisibleToasts_Returns => {
   }
 
   return [...toasts];
+};
+
+/**
+ * Toast - Name Dismiss Buttons.
+ *
+ * Notyf draws each toast's close button with no text or name and has no option
+ * for one, so this names it "Dismiss" for screen readers once it is drawn.
+ *
+ * @returns {Web_Toast_NameDismissButtons_Returns}
+ *
+ * @since 2.4.6
+ */
+const nameDismissButtons = (): Web_Toast_NameDismissButtons_Returns => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  const buttons: Web_Toast_NameDismissButtons_Buttons = document.querySelectorAll<HTMLButtonElement>('.notyf__dismiss-btn:not([aria-label])');
+
+  for (const button of buttons) {
+    button.setAttribute('aria-label', 'Dismiss');
+    button.setAttribute('type', 'button');
+  }
+
+  return;
 };
 
 /**
@@ -151,6 +178,8 @@ export const showToast = (message: Web_Toast_ShowToast_Message, success: Web_Toa
 
   const safeMessage: Web_Toast_ShowToast_SafeMessage = displayMessage.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const notification: Web_Toast_ShowToast_Notification = (success === true) ? notyf.success(safeMessage) : notyf.error(safeMessage);
+
+  nameDismissButtons();
 
   notification.on(NotyfEvent.Click, () => {
     notyf.dismiss(notification);

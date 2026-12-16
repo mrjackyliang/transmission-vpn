@@ -83,6 +83,7 @@ import { TorrentOrganizationDialog } from '@/web/torrent-organization-dialog.tsx
 import { mergeTorrentOrganizationUpdate } from '@/web/torrent-organization.ts';
 import { TorrentProfileDialog } from '@/web/torrent-profile-dialog.tsx';
 import { TorrentWorkspace } from '@/web/torrent-workspace.tsx';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { VpnView } from '@/web/vpn-view.tsx';
 
 import type {
@@ -113,6 +114,7 @@ import type {
   Web_App_App_Connections,
   Web_App_App_DefaultTorrentProfile,
   Web_App_App_DefaultTorrentProfileState,
+  Web_App_App_DeleteProfileMoveResultsDialogRef,
   Web_App_App_DeletingTorrentProfile,
   Web_App_App_DeletingTorrentProfileBusy,
   Web_App_App_DeletingTorrentProfileBusyState,
@@ -545,6 +547,11 @@ export const App = (): Web_App_App_Returns => {
   const settingsDirtyState: Web_App_App_SettingsDirtyState = useState<Web_App_App_SettingsDirty>(false);
   const settingsDirty: Web_App_App_SettingsDirty = settingsDirtyState[0];
   const setSettingsDirty: Web_App_App_SetSettingsDirty = settingsDirtyState[1];
+  const deleteProfileMoveResultsDialogRef: Web_App_App_DeleteProfileMoveResultsDialogRef = useDialogFocus(
+    phase === 'application'
+    && deletingTorrentProfile !== null
+    && deletingTorrentProfileMoveResults !== null,
+  );
 
   /**
    * App - Apply App Route.
@@ -2208,7 +2215,7 @@ export const App = (): Web_App_App_Returns => {
       />
       {(deletingTorrentProfile === null || deletingTorrentProfileMoveResults === null) ? null : (
         <div className="dialog-backdrop" role="presentation">
-          <section aria-describedby="delete-profile-results-message" aria-labelledby="delete-profile-results-title" aria-modal="true" className="dialog dialog-small" role="alertdialog">
+          <section aria-describedby="delete-profile-results-message" aria-labelledby="delete-profile-results-title" aria-modal="true" className="dialog dialog-small" ref={deleteProfileMoveResultsDialogRef} role="alertdialog" tabIndex={-1}>
             <div className="dialog-heading">
               <h2 id="delete-profile-results-title">Move results</h2>
             </div>

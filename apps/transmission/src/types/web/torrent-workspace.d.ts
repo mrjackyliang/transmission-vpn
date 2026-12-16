@@ -115,6 +115,7 @@ export type Web_TorrentWorkspace_TorrentProfileChangeDialog_BusyState = [Web_Tor
 export type Web_TorrentWorkspace_TorrentProfileChangeDialog_Error = string;
 export type Web_TorrentWorkspace_TorrentProfileChangeDialog_SetError = Dispatch<SetStateAction<Web_TorrentWorkspace_TorrentProfileChangeDialog_Error>>;
 export type Web_TorrentWorkspace_TorrentProfileChangeDialog_ErrorState = [Web_TorrentWorkspace_TorrentProfileChangeDialog_Error, Web_TorrentWorkspace_TorrentProfileChangeDialog_SetError];
+export type Web_TorrentWorkspace_TorrentProfileChangeDialog_DialogRef = RefObject<HTMLElement | null>;
 export type Web_TorrentWorkspace_TorrentProfileChangeDialog_Submit_Event = FormEvent<HTMLFormElement>;
 export type Web_TorrentWorkspace_TorrentProfileChangeDialog_Submit_Returns = Promise<void>;
 export type Web_TorrentWorkspace_TorrentProfileChangeDialog_Submit = (event: Web_TorrentWorkspace_TorrentProfileChangeDialog_Submit_Event) => Web_TorrentWorkspace_TorrentProfileChangeDialog_Submit_Returns;
@@ -207,6 +208,7 @@ export type Web_TorrentWorkspace_TorrentWorkspace_ContextMenuRefValue = HTMLDivE
 export type Web_TorrentWorkspace_TorrentWorkspace_ContextMenuRef = RefObject<Web_TorrentWorkspace_TorrentWorkspace_ContextMenuRefValue>;
 export type Web_TorrentWorkspace_TorrentWorkspace_TorrentHashesByIDRefValue = ReadonlyMap<number, string>;
 export type Web_TorrentWorkspace_TorrentWorkspace_TorrentHashesByIDRef = RefObject<Web_TorrentWorkspace_TorrentWorkspace_TorrentHashesByIDRefValue>;
+export type Web_TorrentWorkspace_TorrentWorkspace_RemoveDialogRef = RefObject<HTMLElement | null>;
 export type Web_TorrentWorkspace_TorrentWorkspace_NextIDs = number[];
 export type Web_TorrentWorkspace_TorrentWorkspace_NextID = number | undefined;
 export type Web_TorrentWorkspace_TorrentWorkspace_CloseMenu_Returns = void;

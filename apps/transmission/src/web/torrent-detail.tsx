@@ -32,6 +32,7 @@ import {
   torrentProfileRefreshID,
 } from '@/web/torrent-profile-change.ts';
 import { torrentNameMatchesPattern } from '@/web/torrent-profile-matcher.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type {
@@ -115,6 +116,7 @@ import type {
   Web_TorrentDetail_TorrentDetail_RenameTorrent_Event,
   Web_TorrentDetail_TorrentDetail_RenameTorrent_Returns,
   Web_TorrentDetail_TorrentDetail_ResolutionAllowsAnyProfile,
+  Web_TorrentDetail_TorrentDetail_ResolutionDialogRef,
   Web_TorrentDetail_TorrentDetail_ResolutionError,
   Web_TorrentDetail_TorrentDetail_ResolutionErrorState,
   Web_TorrentDetail_TorrentDetail_ResolutionOpen,
@@ -763,6 +765,8 @@ export const TorrentDetail = (props: Web_TorrentDetail_TorrentDetail_Props): Web
 
     return;
   };
+
+  const resolutionDialogRef: Web_TorrentDetail_TorrentDetail_ResolutionDialogRef = useDialogFocus(resolutionOpen === true && detail !== null);
 
   useEscapeKey(onClose, resolutionOpen === false);
 
@@ -1510,7 +1514,7 @@ export const TorrentDetail = (props: Web_TorrentDetail_TorrentDetail_Props): Web
       </aside>
       {(resolutionOpen === false || detail === null) ? null : (
         <div className="dialog-backdrop" role="presentation">
-          <section aria-labelledby="resolve-profile-title" aria-modal="true" className="dialog dialog-small" role="dialog">
+          <section aria-labelledby="resolve-profile-title" aria-modal="true" className="dialog dialog-small" ref={resolutionDialogRef} role="dialog" tabIndex={-1}>
             <div className="dialog-heading">
               <div>
                 <h2 id="resolve-profile-title">Choose a profile</h2>

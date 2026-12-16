@@ -113,6 +113,7 @@ export type Web_AddTorrentDialog_AddTorrentDialog_BatchLinks = string[] | undefi
 export type Web_AddTorrentDialog_AddTorrentDialog_BatchLength = number;
 export type Web_AddTorrentDialog_AddTorrentDialog_DefaultsKey = string;
 export type Web_AddTorrentDialog_AddTorrentDialog_FreeSpaceCancelled = boolean;
+export type Web_AddTorrentDialog_AddTorrentDialog_DialogRef = RefObject<HTMLElement | null>;
 export type Web_AddTorrentDialog_AddTorrentDialog_AcceptFiles_NextFiles = File[];
 export type Web_AddTorrentDialog_AddTorrentDialog_AcceptFiles_Returns = void;
 export type Web_AddTorrentDialog_AddTorrentDialog_AcceptFiles = (nextFiles: Web_AddTorrentDialog_AddTorrentDialog_AcceptFiles_NextFiles) => Web_AddTorrentDialog_AddTorrentDialog_AcceptFiles_Returns;

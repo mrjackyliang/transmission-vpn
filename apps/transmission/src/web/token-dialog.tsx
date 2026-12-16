@@ -15,6 +15,7 @@ import {
   Icon,
 } from '@/web/primitives.tsx';
 import { showToast } from '@/web/toast.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type {
@@ -37,12 +38,14 @@ import type {
   Web_TokenDialog_TokenDialog_CopiedState,
   Web_TokenDialog_TokenDialog_CreatedToken,
   Web_TokenDialog_TokenDialog_CreatedTokenState,
+  Web_TokenDialog_TokenDialog_DialogRef,
   Web_TokenDialog_TokenDialog_Editing,
   Web_TokenDialog_TokenDialog_Endpoints,
   Web_TokenDialog_TokenDialog_Error,
   Web_TokenDialog_TokenDialog_ErrorState,
   Web_TokenDialog_TokenDialog_Expiry,
   Web_TokenDialog_TokenDialog_ExpiryState,
+  Web_TokenDialog_TokenDialog_FocusKey,
   Web_TokenDialog_TokenDialog_IncludedBy,
   Web_TokenDialog_TokenDialog_Name,
   Web_TokenDialog_TokenDialog_NameIssue,
@@ -171,6 +174,8 @@ export const TokenDialog = (props: Web_Components_TokenDialog_Props): Web_TokenD
   const copiedState: Web_TokenDialog_TokenDialog_CopiedState = useState<Web_TokenDialog_TokenDialog_Copied>(false);
   const copied: Web_TokenDialog_TokenDialog_Copied = copiedState[0];
   const setCopied: Web_TokenDialog_TokenDialog_SetCopied = copiedState[1];
+  const focusKey: Web_TokenDialog_TokenDialog_FocusKey = (createdToken === null) ? 'form' : 'created';
+  const dialogRef: Web_TokenDialog_TokenDialog_DialogRef = useDialogFocus(open, focusKey);
 
   useEscapeKey(onClose, open);
 
@@ -298,7 +303,7 @@ export const TokenDialog = (props: Web_Components_TokenDialog_Props): Web_TokenD
   if (createdToken !== null) {
     return (
       <div className="dialog-backdrop" role="presentation">
-        <section aria-labelledby="token-dialog-title" aria-modal="true" className="dialog" role="dialog">
+        <section aria-labelledby="token-dialog-title" aria-modal="true" className="dialog" ref={dialogRef} role="dialog" tabIndex={-1}>
           <div className="dialog-heading">
             <div>
               <h2 id="token-dialog-title">{`Token for ${createdToken['token']['name']}`}</h2>
@@ -316,6 +321,7 @@ export const TokenDialog = (props: Web_Components_TokenDialog_Props): Web_TokenD
                 <button
                   aria-label="Copy token"
                   className="icon-button generated-secret-copy"
+                  data-dialog-initial-focus=""
                   onClick={() => {
                     void navigator.clipboard.writeText(createdToken['plaintext']).then(() => setCopied(true)).catch(() => {
                       showToast('The token could not be copied.', false);
@@ -343,7 +349,7 @@ export const TokenDialog = (props: Web_Components_TokenDialog_Props): Web_TokenD
 
   return (
     <div className="dialog-backdrop" role="presentation">
-      <section aria-labelledby="token-dialog-title" aria-modal="true" className="dialog" role="dialog">
+      <section aria-labelledby="token-dialog-title" aria-modal="true" className="dialog" ref={dialogRef} role="dialog" tabIndex={-1}>
         <div className="dialog-heading">
           <div>
             <h2 id="token-dialog-title">{(token === null) ? 'Create token' : `Edit ${token['name']}`}</h2>

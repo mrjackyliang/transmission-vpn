@@ -7,6 +7,7 @@ import type {
   Web_Primitives_Button_Children,
   Web_Primitives_Button_Disabled,
   Web_Primitives_Button_Icon,
+  Web_Primitives_Button_InitialFocus,
   Web_Primitives_Button_OnClick,
   Web_Primitives_Button_Props,
   Web_Primitives_Button_Returns,
@@ -452,6 +453,7 @@ export const Button = (props: Web_Primitives_Button_Props): Web_Primitives_Butto
   const children: Web_Primitives_Button_Children = props['children'];
   const disabled: Web_Primitives_Button_Disabled = props['disabled'] ?? false;
   const icon: Web_Primitives_Button_Icon = props['icon'];
+  const initialFocus: Web_Primitives_Button_InitialFocus = props['initialFocus'] ?? false;
   const onClick: Web_Primitives_Button_OnClick = props['onClick'];
   const type: Web_Primitives_Button_Type = props['type'] ?? 'button';
   const variant: Web_Primitives_Button_Variant = props['variant'] ?? 'secondary';
@@ -460,6 +462,7 @@ export const Button = (props: Web_Primitives_Button_Props): Web_Primitives_Butto
   return (
     <button
       className={`button button-${variant}${blockClassName}`}
+      data-dialog-initial-focus={(initialFocus === true) ? '' : undefined}
       disabled={disabled}
       onClick={onClick}
       type={type}

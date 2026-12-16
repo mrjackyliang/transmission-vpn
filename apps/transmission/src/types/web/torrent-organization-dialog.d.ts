@@ -43,6 +43,7 @@ export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_Initialized 
 export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_SetInitialized = Dispatch<SetStateAction<boolean>>;
 export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_NextLabelId = RefObject<number>;
 export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_SortedLabels = string[];
+export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_DialogRef = RefObject<HTMLElement | null>;
 export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_AddLabel_Returns = void;
 export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_AddLabel = () => Web_TorrentOrganizationDialog_TorrentOrganizationDialog_AddLabel_Returns;
 export type Web_TorrentOrganizationDialog_TorrentOrganizationDialog_AddLabel_NormalizedLabel = string;

@@ -24,6 +24,7 @@ import {
   passwordManagerIgnore,
 } from '@/web/primitives.tsx';
 import { showToast } from '@/web/toast.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type { ReactElement } from 'react';
@@ -42,6 +43,7 @@ import type {
   Web_NotificationDialog_NotificationDialog_Cleared,
   Web_NotificationDialog_NotificationDialog_ClearSecrets,
   Web_NotificationDialog_NotificationDialog_ClearSecretsState,
+  Web_NotificationDialog_NotificationDialog_DialogRef,
   Web_NotificationDialog_NotificationDialog_Error,
   Web_NotificationDialog_NotificationDialog_ErrorState,
   Web_NotificationDialog_NotificationDialog_Events,
@@ -190,6 +192,7 @@ export const NotificationDialog = (props: Web_NotificationDialog_NotificationDia
 
   const baseId: Web_NotificationDialog_NotificationDialog_BaseId = useId();
   const serviceSelectRef: Web_NotificationDialog_NotificationDialog_ServiceSelectRef = useRef<Web_NotificationDialog_NotificationDialog_ServiceSelectRefValue>(null);
+  const dialogRef: Web_NotificationDialog_NotificationDialog_DialogRef = useDialogFocus(open);
 
   useEscapeKey(onClose, open);
 
@@ -338,7 +341,7 @@ export const NotificationDialog = (props: Web_NotificationDialog_NotificationDia
 
   return (
     <div className="dialog-backdrop" role="presentation">
-      <section aria-labelledby="notification-dialog-title" aria-modal="true" className="dialog" role="dialog">
+      <section aria-labelledby="notification-dialog-title" aria-modal="true" className="dialog" ref={dialogRef} role="dialog" tabIndex={-1}>
         <div className="dialog-heading">
           <div>
             <h2 id="notification-dialog-title">{(target === null) ? 'Add notification' : `Edit ${target['name']}`}</h2>

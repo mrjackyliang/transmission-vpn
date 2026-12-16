@@ -24,6 +24,7 @@ import {
   Icon,
 } from '@/web/primitives.tsx';
 import { showToast } from '@/web/toast.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type {
@@ -68,6 +69,7 @@ import type {
   Web_DirectoryBrowserDialog_DirectoryBrowserDialog_DeleteSelectedFolder_Returns,
   Web_DirectoryBrowserDialog_DirectoryBrowserDialog_Deleting,
   Web_DirectoryBrowserDialog_DirectoryBrowserDialog_DeletingState,
+  Web_DirectoryBrowserDialog_DirectoryBrowserDialog_DialogRef,
   Web_DirectoryBrowserDialog_DirectoryBrowserDialog_DialogTitle,
   Web_DirectoryBrowserDialog_DirectoryBrowserDialog_EntryHasSubfolders,
   Web_DirectoryBrowserDialog_DirectoryBrowserDialog_EntryHasSubfolders_Entry,
@@ -620,6 +622,8 @@ export const DirectoryBrowserDialog = (props: Web_DirectoryBrowserDialog_Directo
 
     return;
   };
+
+  const dialogRef: Web_DirectoryBrowserDialog_DirectoryBrowserDialog_DialogRef = useDialogFocus(open);
 
   useEscapeKey(handleEscape, open);
 
@@ -1337,7 +1341,7 @@ export const DirectoryBrowserDialog = (props: Web_DirectoryBrowserDialog_Directo
 
   return createPortal((
     <div className="dialog-backdrop dialog-backdrop-directory folder-picker-backdrop" role="presentation">
-      <section aria-labelledby="folder-picker-title" aria-modal="true" className="dialog dialog-directory-browser folder-picker-dialog" role="dialog">
+      <section aria-labelledby="folder-picker-title" aria-modal="true" className="dialog dialog-directory-browser folder-picker-dialog" ref={dialogRef} role="dialog" tabIndex={-1}>
         <div className="dialog-heading">
           <div>
             <h2 id="folder-picker-title">{dialogTitle}</h2>

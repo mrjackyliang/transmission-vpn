@@ -28,6 +28,7 @@ export type Web_Primitives_Button_Block = boolean;
 export type Web_Primitives_Button_Children = ReactNode;
 export type Web_Primitives_Button_Disabled = boolean;
 export type Web_Primitives_Button_Icon = Web_Components_Icon_Name | undefined;
+export type Web_Primitives_Button_InitialFocus = boolean;
 export type Web_Primitives_Button_OnClick = (() => void) | undefined;
 export type Web_Primitives_Button_Type = 'button' | 'submit';
 export type Web_Primitives_Button_Variant = Web_Components_Button_Variant;

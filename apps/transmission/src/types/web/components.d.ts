@@ -137,6 +137,7 @@ export type Web_Components_Button_Props = {
   children: ReactNode;
   disabled?: boolean;
   icon?: Web_Components_Icon_Name;
+  initialFocus?: boolean;
   onClick?: () => void;
   type?: 'button' | 'submit';
   variant?: Web_Components_Button_Variant;

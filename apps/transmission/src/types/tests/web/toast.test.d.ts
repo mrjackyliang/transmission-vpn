@@ -68,9 +68,27 @@ export type Tests_Web_Toast_NotificationOn = MockInstance<NotyfNotification['on'
 /**
  * Toast.
  *
+ * @since 2.4.6
+ */
+export type Tests_Web_Toast_QuerySelectorAll = (selector: string) => unknown[];
+
+/**
+ * Toast.
+ *
  * @since 2.0.0
  */
 export type Tests_Web_Toast_SuccessNotification = NotyfNotification;
+
+/**
+ * Toast - Toast - Names The Toast's Dismiss Button For Screen Readers.
+ *
+ * @since 2.4.6
+ */
+export type Tests_Web_Toast_Toast_NamesTheToastSDismissButtonForScreenReaders_DismissButton_SetAttribute = Mock<(name: string, value: string) => void>;
+
+export type Tests_Web_Toast_Toast_NamesTheToastSDismissButtonForScreenReaders_DismissButton = {
+  setAttribute: Tests_Web_Toast_Toast_NamesTheToastSDismissButtonForScreenReaders_DismissButton_SetAttribute;
+};
 
 /**
  * Toast.

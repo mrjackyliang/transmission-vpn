@@ -65,6 +65,7 @@ export type Web_NotificationDialog_NotificationDialog_BusyState = [Web_Notificat
 export type Web_NotificationDialog_NotificationDialog_BaseId = string;
 export type Web_NotificationDialog_NotificationDialog_ServiceSelectRefValue = HTMLSelectElement | null;
 export type Web_NotificationDialog_NotificationDialog_ServiceSelectRef = RefObject<Web_NotificationDialog_NotificationDialog_ServiceSelectRefValue>;
+export type Web_NotificationDialog_NotificationDialog_DialogRef = RefObject<HTMLElement | null>;
 export type Web_NotificationDialog_NotificationDialog_Fields = Web_Notifications_Field[];
 export type Web_NotificationDialog_NotificationDialog_ToggleEvent_Key = string;
 export type Web_NotificationDialog_NotificationDialog_ToggleEvent_Returns = void;

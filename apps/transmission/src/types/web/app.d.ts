@@ -1,6 +1,7 @@
 import type {
   Dispatch,
   ReactElement,
+  RefObject,
   SetStateAction,
 } from 'react';
 
@@ -171,6 +172,7 @@ export type Web_App_App_RemovedSecretsState = [Web_App_App_RemovedSecrets, Web_A
 export type Web_App_App_SettingsDirty = boolean;
 export type Web_App_App_SetSettingsDirty = Dispatch<SetStateAction<Web_App_App_SettingsDirty>>;
 export type Web_App_App_SettingsDirtyState = [Web_App_App_SettingsDirty, Web_App_App_SetSettingsDirty];
+export type Web_App_App_DeleteProfileMoveResultsDialogRef = RefObject<HTMLElement | null>;
 export type Web_App_App_ApplyAppRoute_Route = Web_AppNavigation_Route;
 export type Web_App_App_ApplyAppRoute_Returns = void;
 export type Web_App_App_ApplyAppRoute = (route: Web_App_App_ApplyAppRoute_Route) => Web_App_App_ApplyAppRoute_Returns;

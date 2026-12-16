@@ -162,6 +162,7 @@ const AccountMenu = (props: Web_AppShell_AccountMenu_Props): Web_AppShell_Accoun
       <button
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={`Account menu for ${username}`}
         className="account-button"
         onClick={() => setOpen(open === false)}
         type="button"

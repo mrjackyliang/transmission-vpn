@@ -37,6 +37,7 @@ import {
 } from '@/web/torrent-library.ts';
 import { torrentMoveResultLabel } from '@/web/torrent-move-result.ts';
 import { remapSelectedTorrentIDs } from '@/web/torrent-profile-change.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type {
@@ -74,6 +75,7 @@ import type {
   Web_TorrentWorkspace_TorrentProfileChangeDialog_Connections,
   Web_TorrentWorkspace_TorrentProfileChangeDialog_DefaultConnection,
   Web_TorrentWorkspace_TorrentProfileChangeDialog_DefaultProfile,
+  Web_TorrentWorkspace_TorrentProfileChangeDialog_DialogRef,
   Web_TorrentWorkspace_TorrentProfileChangeDialog_Error,
   Web_TorrentWorkspace_TorrentProfileChangeDialog_ErrorState,
   Web_TorrentWorkspace_TorrentProfileChangeDialog_Hashes,
@@ -220,6 +222,7 @@ import type {
   Web_TorrentWorkspace_TorrentWorkspace_Props,
   Web_TorrentWorkspace_TorrentWorkspace_Query,
   Web_TorrentWorkspace_TorrentWorkspace_QueryState,
+  Web_TorrentWorkspace_TorrentWorkspace_RemoveDialogRef,
   Web_TorrentWorkspace_TorrentWorkspace_RemoveOpen,
   Web_TorrentWorkspace_TorrentWorkspace_RemoveOpenState,
   Web_TorrentWorkspace_TorrentWorkspace_RemoveSelected,
@@ -471,6 +474,7 @@ const TorrentProfileChangeDialog = (props: Web_TorrentWorkspace_TorrentProfileCh
   const errorState: Web_TorrentWorkspace_TorrentProfileChangeDialog_ErrorState = useState<Web_TorrentWorkspace_TorrentProfileChangeDialog_Error>('');
   const error: Web_TorrentWorkspace_TorrentProfileChangeDialog_Error = errorState[0];
   const setError: Web_TorrentWorkspace_TorrentProfileChangeDialog_SetError = errorState[1];
+  const dialogRef: Web_TorrentWorkspace_TorrentProfileChangeDialog_DialogRef = useDialogFocus(true, (results === null) ? 'form' : 'results');
 
   /**
    * Torrent Workspace - Submit.
@@ -531,7 +535,7 @@ const TorrentProfileChangeDialog = (props: Web_TorrentWorkspace_TorrentProfileCh
 
   return (
     <div className="dialog-backdrop" role="presentation">
-      <section aria-labelledby="change-profile-title" aria-modal="true" className="dialog dialog-small" role="dialog">
+      <section aria-labelledby="change-profile-title" aria-modal="true" className="dialog dialog-small" ref={dialogRef} role="dialog" tabIndex={-1}>
         <div className="dialog-heading">
           <h2 id="change-profile-title">{(results === null) ? `Change profile for ${hashes.length} ${torrentNoun}` : 'Profile change results'}</h2>
           <button aria-label="Close" className="icon-button" onClick={onClose} type="button"><Icon name="x" /></button>
@@ -732,6 +736,8 @@ export const TorrentWorkspace = (props: Web_TorrentWorkspace_TorrentWorkspace_Pr
       torrent['hashString'],
     ] as const),
   ));
+
+  const removeDialogRef: Web_TorrentWorkspace_TorrentWorkspace_RemoveDialogRef = useDialogFocus(removeOpen);
 
   useEscapeKey(() => setRemoveOpen(false), removeOpen);
 
@@ -1937,7 +1943,7 @@ export const TorrentWorkspace = (props: Web_TorrentWorkspace_TorrentWorkspace_Pr
 
       {(removeOpen === true) ? (
         <div className="dialog-backdrop" role="presentation">
-          <section aria-labelledby="remove-title" aria-modal="true" className="dialog dialog-small" role="dialog">
+          <section aria-labelledby="remove-title" aria-modal="true" className="dialog dialog-small" ref={removeDialogRef} role="dialog" tabIndex={-1}>
             <div className="dialog-heading">
               <h2 id="remove-title">{`Remove ${selectedIDs.length} ${removeTorrentNoun}?`}</h2>
               <button aria-label="Close" className="icon-button" onClick={() => setRemoveOpen(false)} type="button"><Icon name="x" /></button>

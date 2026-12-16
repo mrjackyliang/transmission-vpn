@@ -438,6 +438,8 @@ export type Web_VpnView_VpnView_DefaultChangeComplete = boolean;
 export type Web_VpnView_VpnView_SetDefaultChangeComplete = Dispatch<SetStateAction<boolean>>;
 export type Web_VpnView_VpnView_HandledNavigationSequenceRef = RefObject<number>;
 export type Web_VpnView_VpnView_HandledNavigationSequence = number;
+export type Web_VpnView_VpnView_DefaultMoveResultsDialogRef = RefObject<HTMLElement | null>;
+export type Web_VpnView_VpnView_RemoveDialogRef = RefObject<HTMLElement | null>;
 export type Web_VpnView_VpnView_CloseMenusOutside_Event = PointerEvent;
 export type Web_VpnView_VpnView_CloseMenusOutside_Returns = void;
 export type Web_VpnView_VpnView_CloseMenusOutside = (event: Web_VpnView_VpnView_CloseMenusOutside_Event) => Web_VpnView_VpnView_CloseMenusOutside_Returns;

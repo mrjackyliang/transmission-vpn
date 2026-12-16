@@ -72,6 +72,7 @@ export const NavSheet = (props: Web_NavSheet_Props): Web_NavSheet_NavSheet_Retur
       />
       <section
         aria-label={level['title']}
+        aria-modal="true"
         className="nav-sheet"
         id={PHONE_NAV_SHEET_ID}
         ref={dialogRef}

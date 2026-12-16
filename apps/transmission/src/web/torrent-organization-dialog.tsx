@@ -12,6 +12,7 @@ import {
   buildTorrentOrganizationUpdate,
   sortTorrentOrganizationValues,
 } from '@/web/torrent-organization.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import { useEscapeKey } from '@/web/use-escape-key.ts';
 
 import type {
@@ -20,6 +21,7 @@ import type {
   Web_TorrentOrganizationDialog_TorrentOrganizationDialog_AddLabel_Returns,
   Web_TorrentOrganizationDialog_TorrentOrganizationDialog_Busy,
   Web_TorrentOrganizationDialog_TorrentOrganizationDialog_BusyState,
+  Web_TorrentOrganizationDialog_TorrentOrganizationDialog_DialogRef,
   Web_TorrentOrganizationDialog_TorrentOrganizationDialog_Error,
   Web_TorrentOrganizationDialog_TorrentOrganizationDialog_ErrorState,
   Web_TorrentOrganizationDialog_TorrentOrganizationDialog_Initialized,
@@ -125,6 +127,8 @@ export const TorrentOrganizationDialog = (props: Web_TorrentOrganizationDialog_T
     open,
     organization,
   ]);
+
+  const dialogRef: Web_TorrentOrganizationDialog_TorrentOrganizationDialog_DialogRef = useDialogFocus(open);
 
   useEscapeKey(onClose, open);
 
@@ -253,7 +257,7 @@ export const TorrentOrganizationDialog = (props: Web_TorrentOrganizationDialog_T
 
   return (
     <div className="dialog-backdrop" role="presentation">
-      <section aria-labelledby="torrent-organization-title" aria-modal="true" className="dialog dialog-organization" role="dialog">
+      <section aria-labelledby="torrent-organization-title" aria-modal="true" className="dialog dialog-organization" ref={dialogRef} role="dialog" tabIndex={-1}>
         <div className="dialog-heading">
           <div>
             <h2 id="torrent-organization-title">Labels</h2>

@@ -22,6 +22,7 @@ import type {
   Web_BackupImportWizardShell_BackupImportWizardShell_Description,
   Web_BackupImportWizardShell_BackupImportWizardShell_Dialog,
   Web_BackupImportWizardShell_BackupImportWizardShell_DialogRef,
+  Web_BackupImportWizardShell_BackupImportWizardShell_FocusKey,
   Web_BackupImportWizardShell_BackupImportWizardShell_HideNavigation,
   Web_BackupImportWizardShell_BackupImportWizardShell_NextDisabled,
   Web_BackupImportWizardShell_BackupImportWizardShell_NextIcon,
@@ -57,6 +58,7 @@ export const BackupImportWizardShell = (props: Web_BackupImportWizardShell_Backu
   const children: Web_BackupImportWizardShell_BackupImportWizardShell_Children = props['children'];
   const currentStep: Web_BackupImportWizardShell_BackupImportWizardShell_CurrentStep = props['currentStep'];
   const description: Web_BackupImportWizardShell_BackupImportWizardShell_Description = props['description'];
+  const focusKey: Web_BackupImportWizardShell_BackupImportWizardShell_FocusKey = props['focusKey'] ?? currentStep;
   const hideNavigation: Web_BackupImportWizardShell_BackupImportWizardShell_HideNavigation = props['hideNavigation'] ?? false;
   const nextDisabled: Web_BackupImportWizardShell_BackupImportWizardShell_NextDisabled = props['nextDisabled'] ?? false;
   const nextIcon: Web_BackupImportWizardShell_BackupImportWizardShell_NextIcon = props['nextIcon'];
@@ -68,7 +70,7 @@ export const BackupImportWizardShell = (props: Web_BackupImportWizardShell_Backu
   const steps: Web_BackupImportWizardShell_BackupImportWizardShell_Steps = props['steps'];
   const title: Web_BackupImportWizardShell_BackupImportWizardShell_Title = props['title'];
   const titleId: Web_BackupImportWizardShell_BackupImportWizardShell_TitleId = useId();
-  const dialogRef: Web_BackupImportWizardShell_BackupImportWizardShell_DialogRef = useDialogFocus(open, currentStep);
+  const dialogRef: Web_BackupImportWizardShell_BackupImportWizardShell_DialogRef = useDialogFocus(open, focusKey);
 
   useEffect(() => {
     const dialog: Web_BackupImportWizardShell_BackupImportWizardShell_Dialog = dialogRef.current;
@@ -146,11 +148,12 @@ export const BackupImportWizardShell = (props: Web_BackupImportWizardShell_Backu
             </li>
           ))}
         </ol>
-        <div className="backup-wizard-body">{children}</div>
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The body scrolls, and keyboard users need to reach it to scroll it (WCAG scrollable region). */}
+        <div aria-label="Step details" className="backup-wizard-body" role="region" tabIndex={0}>{children}</div>
         {(hideNavigation === true) ? null : (
           <div className="dialog-actions backup-wizard-actions">
             <Button disabled={busy || backDisabled} onClick={onBack}>Back</Button>
-            <Button {...((nextIcon === undefined) ? {} : { icon: nextIcon })} disabled={busy || nextDisabled} onClick={onNext} variant="primary">
+            <Button {...((nextIcon === undefined) ? {} : { icon: nextIcon })} disabled={busy || nextDisabled} initialFocus onClick={onNext} variant="primary">
               {(busy === true) ? 'Working…' : nextLabel}
             </Button>
           </div>

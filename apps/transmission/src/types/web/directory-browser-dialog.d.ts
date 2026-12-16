@@ -133,6 +133,7 @@ export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_ReturnToTree_Tree 
 export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_ReturnToTree_PreviousRow = HTMLDivElement | undefined;
 export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_HandleEscape_Returns = void;
 export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_HandleEscape = () => Web_DirectoryBrowserDialog_DirectoryBrowserDialog_HandleEscape_Returns;
+export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_DialogRef = RefObject<HTMLElement | null>;
 export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_CreateInput = HTMLInputElement | null;
 export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_CreatedPath = string | null;
 export type Web_DirectoryBrowserDialog_DirectoryBrowserDialog_Row = HTMLDivElement | undefined;

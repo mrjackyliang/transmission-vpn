@@ -32,6 +32,7 @@ import {
   formatElapsed,
 } from '@/web/torrent-format.ts';
 import { torrentMoveResultLabel } from '@/web/torrent-move-result.ts';
+import { useDialogFocus } from '@/web/use-dialog-focus.ts';
 import {
   placeListedID,
   useDragReorder,
@@ -287,6 +288,7 @@ import type {
   Web_VpnView_VpnView_DefaultChangeState,
   Web_VpnView_VpnView_DefaultChangeStateState,
   Web_VpnView_VpnView_DefaultMoveResults,
+  Web_VpnView_VpnView_DefaultMoveResultsDialogRef,
   Web_VpnView_VpnView_DefaultMoveResultsState,
   Web_VpnView_VpnView_DefaultPeerPort,
   Web_VpnView_VpnView_DefaultProfile,
@@ -327,6 +329,7 @@ import type {
   Web_VpnView_VpnView_Providers,
   Web_VpnView_VpnView_RemovalComplete,
   Web_VpnView_VpnView_RemovalCompleteState,
+  Web_VpnView_VpnView_RemoveDialogRef,
   Web_VpnView_VpnView_RemoveError,
   Web_VpnView_VpnView_RemoveErrorState,
   Web_VpnView_VpnView_RemoveLoginNoun,
@@ -1687,6 +1690,8 @@ export const VpnView = (props: Web_VpnView_VpnView_Props): Web_VpnView_VpnView_R
   const defaultChangeComplete: Web_VpnView_VpnView_DefaultChangeComplete = defaultChangeCompleteState[0];
   const setDefaultChangeComplete: Web_VpnView_VpnView_SetDefaultChangeComplete = defaultChangeCompleteState[1];
   const handledNavigationSequenceRef: Web_VpnView_VpnView_HandledNavigationSequenceRef = useRef<Web_VpnView_VpnView_HandledNavigationSequence>(-1);
+  const defaultMoveResultsDialogRef: Web_VpnView_VpnView_DefaultMoveResultsDialogRef = useDialogFocus(defaultChangeComplete);
+  const removeDialogRef: Web_VpnView_VpnView_RemoveDialogRef = useDialogFocus(selectedID === null && removeState !== null, (removalComplete === true) ? 'results' : 'confirm');
 
   useEffect(() => {
     /**
@@ -2085,7 +2090,7 @@ export const VpnView = (props: Web_VpnView_VpnView_Props): Web_VpnView_VpnView_R
     />
   ) : (
     <div className="dialog-backdrop" role="presentation">
-      <section aria-describedby="default-change-results-message" aria-labelledby="default-change-results-title" aria-modal="true" className="dialog dialog-small" role="alertdialog">
+      <section aria-describedby="default-change-results-message" aria-labelledby="default-change-results-title" aria-modal="true" className="dialog dialog-small" ref={defaultMoveResultsDialogRef} role="alertdialog" tabIndex={-1}>
         <div className="dialog-heading">
           <h2 id="default-change-results-title">Move results</h2>
         </div>
@@ -2265,7 +2270,7 @@ export const VpnView = (props: Web_VpnView_VpnView_Props): Web_VpnView_VpnView_R
 
       {(removeState === null) ? null : (
         <div className="dialog-backdrop" role="presentation">
-          <section aria-labelledby="remove-vpn-title" aria-modal="true" className="dialog remove-vpn-dialog" role="alertdialog">
+          <section aria-labelledby="remove-vpn-title" aria-modal="true" className="dialog remove-vpn-dialog" ref={removeDialogRef} role="alertdialog" tabIndex={-1}>
             <div className="dialog-heading">
               <h2 id="remove-vpn-title">{(removalComplete === true) ? `${removeState['connection']['name']} removed` : `Remove ${removeState['connection']['name']}?`}</h2>
               <button aria-label="Close" className="icon-button" disabled={removing} onClick={() => setRemoveState(null)} type="button"><Icon name="x" /></button>

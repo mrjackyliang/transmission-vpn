@@ -137,6 +137,8 @@ export type Web_TorrentProfileDialog_TorrentProfileDialog_RatioValue = number | 
 export type Web_TorrentProfileDialog_TorrentProfileDialog_IdleMinutesValue = number | null;
 export type Web_TorrentProfileDialog_TorrentProfileDialog_DownloadLimitKBps = number | null | undefined;
 export type Web_TorrentProfileDialog_TorrentProfileDialog_UploadLimitKBps = number | null | undefined;
+export type Web_TorrentProfileDialog_TorrentProfileDialog_DialogRef = RefObject<HTMLElement | null>;
+export type Web_TorrentProfileDialog_TorrentProfileDialog_MoveConfirmationDialogRef = RefObject<HTMLElement | null>;
 export type Web_TorrentProfileDialog_TorrentProfileDialog_ConnectionName_TargetId = string;
 export type Web_TorrentProfileDialog_TorrentProfileDialog_ConnectionName_Returns = string;
 export type Web_TorrentProfileDialog_TorrentProfileDialog_ConnectionName = (targetId: Web_TorrentProfileDialog_TorrentProfileDialog_ConnectionName_TargetId) => Web_TorrentProfileDialog_TorrentProfileDialog_ConnectionName_Returns;

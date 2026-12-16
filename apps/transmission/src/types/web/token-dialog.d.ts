@@ -2,6 +2,7 @@ import type {
   Dispatch,
   FormEvent,
   ReactElement,
+  RefObject,
   SetStateAction,
 } from 'react';
 
@@ -75,6 +76,8 @@ export type Web_TokenDialog_TokenDialog_SetCreatedToken = Dispatch<SetStateActio
 export type Web_TokenDialog_TokenDialog_CopiedState = [boolean, Dispatch<SetStateAction<boolean>>];
 export type Web_TokenDialog_TokenDialog_Copied = boolean;
 export type Web_TokenDialog_TokenDialog_SetCopied = Dispatch<SetStateAction<boolean>>;
+export type Web_TokenDialog_TokenDialog_FocusKey = string;
+export type Web_TokenDialog_TokenDialog_DialogRef = RefObject<HTMLElement | null>;
 export type Web_TokenDialog_TokenDialog_Editing = boolean;
 export type Web_TokenDialog_TokenDialog_ToggleScope_Option = Web_Components_ScopeOption;
 export type Web_TokenDialog_TokenDialog_ToggleScope_Returns = void;
