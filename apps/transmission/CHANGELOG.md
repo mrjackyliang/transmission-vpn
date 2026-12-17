@@ -1,5 +1,11 @@
 # transmission-vpn-app-transmission
 
+## 2.4.8 - 2026-12-17
+
+### UPDATED
+- PayPal donation links in funding configuration and README files to use https://liang.casa/paypal.
+- Nova and Docusaurus preset to 0.66.0.
+
 ## 2.4.7 - 2026-12-16
 
 ### FIXED
