@@ -934,8 +934,17 @@ jobs:
             fi
           }
 
+          check_nova_required() {
+            if [[ -z "$2" ]]; then
+              printf '::error::%s is empty or not set; set it in the repository settings.\n' "$1"
+              NOVA_PLACEHOLDER_FOUND="true"
+            fi
+          }
+
           check_nova_placeholder "PROJECT_DOCKERHUB_TOKEN" "$PROJECT_DOCKERHUB_TOKEN"
+          check_nova_required "PROJECT_DOCKERHUB_TOKEN" "$PROJECT_DOCKERHUB_TOKEN"
           check_nova_placeholder "PROJECT_DOCKERHUB_USERNAME" "$PROJECT_DOCKERHUB_USERNAME"
+          check_nova_required "PROJECT_DOCKERHUB_USERNAME" "$PROJECT_DOCKERHUB_USERNAME"
 
           if [[ "$NOVA_PLACEHOLDER_FOUND" == "true" ]]; then
             exit 1

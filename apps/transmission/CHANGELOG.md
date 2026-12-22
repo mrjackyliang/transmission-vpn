@@ -1,5 +1,10 @@
 # transmission-vpn-app-transmission
 
+## 2.4.9 - 2026-12-22
+
+### UPDATED
+- Nova and Docusaurus preset to 0.70.0, adding Gemini agent conventions, test coverage checks, and a Website Privacy Addendum on the documentation site.
+
 ## 2.4.8 - 2026-12-17
 
 ### UPDATED
