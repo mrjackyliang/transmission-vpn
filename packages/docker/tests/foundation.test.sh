@@ -43,7 +43,7 @@ assert_file_exists() {
 verify_dockerfile() {
   local dockerfile_path="${project_directory}/Dockerfile"
 
-  assert_file_contains "${dockerfile_path}" "debian:trixie-20261005-slim@sha256:"
+  assert_file_contains "${dockerfile_path}" "debian:trixie-20261218-slim@sha256:"
   assert_file_contains "${dockerfile_path}" "S6_OVERLAY_VERSION=\"3.2.3.2\""
   assert_file_contains "${dockerfile_path}" "TRANSMISSION_SERIES=\"4.1\""
   assert_file_contains "${dockerfile_path}" "COPY packages/docker/transmission-release.jq ./transmission-release.jq"
