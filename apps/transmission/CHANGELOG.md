@@ -1,5 +1,10 @@
 # transmission-vpn-app-transmission
 
+## 2.4.11 - 2026-12-26
+
+### UPDATED
+- Nova and Docusaurus preset to 0.70.2, replacing the documentation site's website privacy page with dedicated Terms of Use and Privacy Policy addenda at /terms/ and /privacy/ with a redirect from /website-privacy/.
+
 ## 2.4.10 - 2026-12-25
 
 ### UPDATED
