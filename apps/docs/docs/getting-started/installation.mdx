@@ -1,13 +1,14 @@
 ---
 id: installation
 title: Installation
-description: Build the Transmission VPN image from source and start it with Docker Compose, with the TUN device, NET_ADMIN capability, and volumes it needs.
+description: Run Transmission VPN from the prebuilt Docker Hub image with Docker Compose or docker run, with the TUN device, NET_ADMIN capability, and volumes it needs.
 sidebar_position: 1
 keywords:
   - transmission vpn
   - installation
+  - docker hub
   - docker compose
-  - build from source
+  - docker run
   - volumes
   - environment variables
 tags:
@@ -17,16 +18,17 @@ tags:
 ---
 
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
 
-Build the image from the repository and start it with Docker Compose, which already grants the device, capability, volumes, and ports the container needs.
+Run the prebuilt `mrjackyliang/transmission-vpn:latest` image from [Docker Hub](https://hub.docker.com/r/mrjackyliang/transmission-vpn) with Docker Compose or `docker run`.
 
 ## Requirements
 
-- **amd64 or arm64 host** — The image builds only for `amd64` and `arm64`, and any other architecture stops the build.
-- **Docker with Compose** — The repository's `compose.yml` builds the image and runs the container.
-- **A copy of the repository** — The build runs from the repository root, where `Dockerfile` and `compose.yml` live.
-- **<Terminology title="The /dev/net/tun device the container needs for tunnels" to="/docs/reference/terminology#container-and-services">TUN device</Terminology>** — The host must provide `/dev/net/tun`, which Compose passes into the container.
-- **<Terminology title="The Docker capability that lets it manage its firewall" to="/docs/reference/terminology#container-and-services">`NET_ADMIN`</Terminology> capability** — Compose grants it so the container can manage its firewall and tunnel, and privileged mode isn't needed.
+- **amd64 or arm64 host** — Prebuilt images on Docker Hub support `amd64` and `arm64`.
+- **Docker** — Docker Engine with Docker Compose or `docker run`.
+- **<Terminology title="The /dev/net/tun device the container needs for tunnels" to="/docs/reference/terminology#container-and-services">TUN device</Terminology>** — The host must provide `/dev/net/tun`, passed into the container.
+- **<Terminology title="The Docker capability that lets it manage its firewall" to="/docs/reference/terminology#container-and-services">`NET_ADMIN`</Terminology> capability** — Granted to the container so it can manage its firewall and tunnel; privileged mode isn't needed.
 - **Working iptables** — The container needs a legacy or nft iptables <Terminology title="Which iptables flavor the container picked at startup" to="/docs/reference/terminology#leak-protection">firewall backend</Terminology>, and it tries legacy first.
 - **A VPN account** — PureVPN, Private Internet Access, IPVanish, NordVPN, Surfshark, IVPN, Mullvad, or another OpenVPN or WireGuard service whose file passes the [custom profile checks](/docs/vpn/custom-profiles/#profile-requirements).
 - **WireGuard kernel module (optional)** — <Terminology title="The VPN protocol that signs in with a key, not a password" to="/docs/reference/terminology#vpn-connections">WireGuard</Terminology> uses the host's kernel module when it has one, and the slower <Terminology title="WireGuard without a kernel module; slower, no setup" to="/docs/reference/terminology#vpn-connections">`wireguard-go`</Terminology> from the image otherwise, with no extra container settings.
@@ -34,20 +36,88 @@ Build the image from the repository and start it with Docker Compose, which alre
 
 Docker memory and CPU limits count as the available resources. [VPN connections](/docs/vpn/connections/#connection-capacity) explains the complete capacity calculation and its fallback.
 
-## Build and Start
+## Install and Start
 
-Run these commands from the repository root:
+Replace `/path/to/config` and `/path/to/downloads` with folders on your host, and set `PUID`, `PGID`, and `TZ` to match your system.
 
-```bash title="Repository root"
-# Check the resolved Compose configuration.
-docker compose config
+<Tabs>
+  <TabItem value="compose" label="Docker Compose" default>
 
-# Build the image and start the container in the background.
-docker compose up --build --detach
+Create a `compose.yml` file:
+
+```yaml title="compose.yml"
+name: transmission-vpn
+
+services:
+  app:
+    image: mrjackyliang/transmission-vpn:latest
+    container_name: transmission-vpn
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      PGID: "${PGID:-1000}"
+      PUID: "${PUID:-1000}"
+      TZ: "${TZ:-UTC}"
+    ports:
+      - "22602:22602"
+      - "22605:22605"
+      - "9091:9091"
+    restart: unless-stopped
+    user: "0:0"
+    volumes:
+      - /path/to/config:/config
+      - /path/to/downloads:/data
+
+networks:
+  default:
+    enable_ipv6: true
+```
+
+Pull the image and start the container:
+
+```bash
+# Pull the image and start the container in the background.
+docker compose up --detach
 
 # Follow the startup logs.
 docker compose logs --follow app
 ```
+
+  </TabItem>
+  <TabItem value="docker-run" label="docker run">
+
+Start the container directly with `docker run`:
+
+```bash
+docker run \
+  -d \
+  -v /path/to/config:/config \
+  -v /path/to/downloads:/data \
+  -e "PGID=1000" \
+  -e "PUID=1000" \
+  -e "TZ=America/New_York" \
+  -p 22602:22602 \
+  -p 22605:22605 \
+  -p 9091:9091 \
+  --cap-add=NET_ADMIN \
+  --device=/dev/net/tun \
+  --restart unless-stopped \
+  --user 0:0 \
+  --net=bridge \
+  --name transmission-vpn \
+  mrjackyliang/transmission-vpn:latest
+```
+
+Follow the startup logs:
+
+```bash
+docker logs --follow transmission-vpn
+```
+
+  </TabItem>
+</Tabs>
 
 On the first start, the container works through these steps:
 
@@ -56,55 +126,22 @@ On the first start, the container works through these steps:
 3. It blocks protected traffic before any Transmission daemon or the <Terminology title="The only part allowed to bring tunnels up or down" to="/docs/reference/terminology#container-and-services">VPN controller</Terminology> starts.
 4. It starts the web interface, which prints a one-time <Terminology title="The code from the logs that creates your admin account" to="/docs/reference/terminology#accounts-and-backups">claim code</Terminology> to the logs unless a <Terminology title="Your own claim code, mounted as a file" to="/docs/reference/terminology#accounts-and-backups">claim secret file</Terminology> is mounted.
 
-:::tip
-The Transmission build runs one compile job at a time by default. A higher `TRANSMISSION_BUILD_JOBS` build argument runs more jobs at once:
-
-```bash
-docker compose build --build-arg TRANSMISSION_BUILD_JOBS=4
-docker compose up --detach
-```
-:::
-
-## Run without Compose
-
-Build the image, then pass the same device, capability, volumes, and three published ports to `docker run`:
-
-```bash
-docker build --tag transmission-vpn:local .
-
-docker run --detach \
-  --name transmission-vpn \
-  --restart unless-stopped \
-  --user 0:0 \
-  --cap-add NET_ADMIN \
-  --device /dev/net/tun \
-  --env PUID=1000 \
-  --env PGID=1000 \
-  --env TZ=UTC \
-  --publish 22602:22602 \
-  --publish 9091:9091 \
-  --publish 22605:22605 \
-  --volume transmission-vpn-config:/config \
-  --volume transmission-vpn-data:/data \
-  transmission-vpn:local
-```
-
 :::warning
-On a Docker network without IPv6, wildcard publishing can forward outside IPv6 clients from Docker's private gateway address. It is recommended to use the provided Compose file, whose network has IPv6, or bind the optional remote-access ports to the host's LAN address with `--publish <LAN address>:22605:22605` and `--publish <LAN address>:9091:9091`.
+On a Docker network without IPv6, wildcard publishing can forward outside IPv6 clients from Docker's private gateway address. It is recommended to use the Compose file above, whose network has IPv6, or bind the optional remote-access ports to the host's LAN address with `-p <LAN address>:22605:22605` and `-p <LAN address>:9091:9091`.
 :::
 
 ## Environment Variables
 
-| Variable                                                                                                                               | Default | Description                                                                          |
-|----------------------------------------------------------------------------------------------------------------------------------------|---------|--------------------------------------------------------------------------------------|
-| <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PUID`</Terminology> | `1000`  | User ID that runs unprivileged services and owns app files, from 1 to 60000.         |
-| <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PGID`</Terminology> | `1000`  | Group ID for the same services and files, from 1 to 60000.                           |
-| `TZ`                                                                                                                                   | `UTC`   | Time zone name, such as `Europe/London`, that matches a zone installed in the image. |
+| Variable                                                                                                                               | Default | Description                                                                             |
+|----------------------------------------------------------------------------------------------------------------------------------------|---------|-----------------------------------------------------------------------------------------|
+| <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PUID`</Terminology> | `1000`  | User ID that runs unprivileged services and owns app files, from 1 to 60000.            |
+| <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PGID`</Terminology> | `1000`  | Group ID for the same services and files, from 1 to 60000.                              |
+| `TZ`                                                                                                                                   | `UTC`   | Time zone name, such as `America/New_York`, that matches a zone installed in the image. |
 
-Compose reads these variables from your shell when it starts the container:
+With Docker Compose, you can pass these variables from your shell when starting the container:
 
 ```bash
-PUID=1001 PGID=1001 TZ=Europe/London docker compose up --build --detach
+PUID=1001 PGID=1001 TZ=Europe/London docker compose up --detach
 ```
 
 No environment variable selects the VPN provider or tunnel, holds VPN credentials or keys, or changes Transmission's settings. Those live in the web interface, and settings can also come from a <Terminology title="A JSON file that presets or locks settings at deploy" to="/docs/reference/terminology#settings-and-managed-configuration">managed configuration</Terminology> file.
@@ -119,31 +156,21 @@ No environment variable selects the VPN provider or tunnel, holds VPN credential
 | `22605/tcp`  | The optional <Terminology title="Lets other devices browse through your VPN on port 22605" to="/docs/reference/terminology#remote-access">web proxy</Terminology>, which carries authenticated HTTP and SOCKS5 traffic from private networks.                                                                                                                                                                                                                                                                                                                                                                  |
 | `9091/tcp`   | The <Terminology title="Port 9091, where remote apps connect" to="/docs/reference/terminology#container-and-services">RPC port</Terminology>, which carries only the optional <Terminology title="Makes all connections look like one Transmission to apps" to="/docs/reference/terminology#remote-access">compatible RPC</Terminology> route over plain HTTP.                                                                                                                                                                                                                                                 |
 
-- The container always listens on ports 22602, 22605, and 9091. To reach one on a different host port, change the host side of its mapping, such as `"8080:22602"` in `compose.yml` or `--publish 8080:22602` with `docker run`. With host networking, the ports are always 22602, 22605, and 9091.
-- The Compose file keeps `/config` and `/data` in named volumes called `config` and `data`.
-- The Compose file turns on IPv6 for the container's network, so the web interface sees each IPv6 visitor's own address. Docker Engine 27 or later picks the IPv6 subnet on its own, and on a host without IPv6, you can delete the `networks` block. IPv6 addresses are often reachable from the internet, so it is recommended to check that your router or host firewall blocks inbound connections to ports 22602, 22605, and 9091.
+- The container always listens on ports 22602, 22605, and 9091. To reach one on a different host port, change the host side of its mapping, such as `"8080:22602"` in `compose.yml` or `-p 8080:22602` with `docker run`. With host networking, the ports are always 22602, 22605, and 9091.
+- Named Docker volumes (`config:/config` and `data:/data`) also work if you prefer Docker-managed storage instead of host folders.
+- The Compose example turns on IPv6 for the container's network, so the web interface sees each IPv6 visitor's own address. Docker Engine 27 or later picks the IPv6 subnet on its own, and on a host without IPv6, you can delete the `networks` block. IPv6 addresses are often reachable from the internet, so it is recommended to check that your router or host firewall blocks inbound connections to ports 22602, 22605, and 9091.
 - The <Terminology title="Unlocks your saved secrets; lose it and they're removed" to="/docs/reference/terminology#storage-and-keys">installation key</Terminology> in `/config` encrypts the authenticator app's secret, VPN profile contents and connection credentials, and notification secrets, so it is recommended to keep it with the database whenever you copy or move `/config`, as covered in [Updates and Backups](/docs/operations/updates-and-backups/#missing-installation-key).
 - Each Transmission's <Terminology title="Each Transmission's private RPC port, never published" to="/docs/reference/terminology#remote-access">native RPC</Terminology> uses a separate loopback port inside the container, starting at 9092. These ports are never published.
 
-### Upgrade an old `/data` state mount
+### Upgrade an Old `/data` State Mount
 
 Older images kept app state under `/data`. Stop the old container, change the state folder's mount from `-v <state-folder>:/data` to `-v <state-folder>:/config`, and give downloads their own `/data` mount. On first start, the container moves the old `app/keys/installation.key` and SQLite files into `keys/` and `database/` without overwriting anything, and converts a raw 32-byte key to the 64-character lowercase hexadecimal format without changing its key bytes.
 
 An unchanged old run line that mounts only `/data` is also detected. The container uses that mount as its state directory for the start, performs the same internal layout migration, and logs a warning to move the state mount to `/config`. It is recommended to change the mount before the next update so `/data` contains only downloads.
 
-### Use Host Folders
+### Host Folders and Permissions
 
-It is recommended to mount host folders when you want to reach downloads from the host or back up `/config` with ordinary file tools. A `compose.override.yml` file next to `compose.yml` replaces the named volumes:
-
-```yaml title="compose.override.yml"
-services:
-  app:
-    volumes:
-      - ./config:/config
-      - ./downloads:/data
-```
-
-It is recommended to set <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PUID`</Terminology> and <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PGID`</Terminology> to the host account that owns the downloads folder. [Storage and Permissions](/docs/configuration/storage-and-permissions/) covers the ownership rules.
+Mount host folders when you want to reach downloads from the host or back up `/config` with ordinary file tools. Set <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PUID`</Terminology> and <Terminology title="Which user owns your downloads on the host" to="/docs/reference/terminology#storage-and-keys">`PGID`</Terminology> to the host account that owns the downloads folder. [Storage and Permissions](/docs/configuration/storage-and-permissions/) covers the ownership rules.
 
 ## Next Steps
 

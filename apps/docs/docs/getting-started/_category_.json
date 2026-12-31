@@ -5,6 +5,6 @@
   "collapsed": true,
   "link": {
     "type": "generated-index",
-    "description": "Build and start the container, claim the installation with its one-time code, and move over from the legacy Synology script."
+    "description": "Install and start the container, claim the installation with its one-time code, and move over from the legacy Synology script."
   }
 }

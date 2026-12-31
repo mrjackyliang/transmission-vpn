@@ -69,7 +69,7 @@ Both protocols share port 22605:
 
 Each copy row puts **HTTP** or **SOCKS5** above its address. Long addresses wrap only after `://` or `/`, and copying keeps the address unchanged.
 
-The included Compose file publishes it as `"22605:22605"`. To use another host port, change the host side of the mapping in `compose.yml`:
+The Compose example publishes it as `"22605:22605"`. To use another host port, change the host side of the mapping in `compose.yml`:
 
 ```yaml title="compose.yml"
     ports:
@@ -87,7 +87,7 @@ With `docker run`, publish the container port directly, changing the host side t
 With host networking, the proxy always uses port 22605.
 
 :::warning
-On a Docker network without IPv6, Docker can forward an outside IPv6 client from its private gateway address, which makes that client look local to the proxy. It is recommended to use the provided Compose file, whose network has IPv6, or bind `docker run` to the host's LAN address with `-p <LAN address>:22605:22605`.
+On a Docker network without IPv6, Docker can forward an outside IPv6 client from its private gateway address, which makes that client look local to the proxy. It is recommended to use the Compose example from [Installation](/docs/getting-started/installation/#install-and-start), whose network has IPv6, or bind `docker run` to the host's LAN address with `-p <LAN address>:22605:22605`.
 :::
 
 The [Installation](/docs/getting-started/installation/#volumes-and-ports) page lists every published port.

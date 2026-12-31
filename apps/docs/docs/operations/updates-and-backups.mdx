@@ -18,30 +18,49 @@ tags:
 
 import ThemedImage from '@theme/ThemedImage';
 import { Frame, Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
 
 import updatesAndBackupsOneLight from './_assets_/updates-and-backups-1-light.png';
 import updatesAndBackupsOneDark from './_assets_/updates-and-backups-1-dark.png';
 
-Keep the container current by rebuilding it from updated source, and protect its state by backing up `/config` together with its <Terminology title="Unlocks your saved secrets; lose it and they're removed" to="/docs/reference/terminology#storage-and-keys">installation key</Terminology>.
+Keep the container current by pulling the latest image from Docker Hub, and protect its state by backing up `/config` together with its <Terminology title="Unlocks your saved secrets; lose it and they're removed" to="/docs/reference/terminology#storage-and-keys">installation key</Terminology>.
 
 ## Update the Image
 
-1. Update your copy of the repository, for example with `git pull`.
-2. Rebuild and restart the container from the repository root:
+Pull the newest `mrjackyliang/transmission-vpn:latest` image and recreate the container:
 
-```bash title="Repository root"
-docker compose up --build --detach
+<Tabs>
+  <TabItem value="compose" label="Docker Compose" default>
+
+```bash
+docker compose pull
+docker compose up --detach
 ```
+
+  </TabItem>
+  <TabItem value="docker-run" label="docker run">
+
+```bash
+docker pull mrjackyliang/transmission-vpn:latest
+docker stop transmission-vpn
+docker rm transmission-vpn
+```
+
+Then start the container again with the same `docker run` command from [Installation](/docs/getting-started/installation/#install-and-start), pointing `-v` at your existing `/config` and `/data` folders.
+
+  </TabItem>
+</Tabs>
 
 - At start, the database changes built into the new image are applied automatically.
 - Transmission's settings file is rebuilt from your saved settings.
 - `/config` and `/data` are kept, and an enabled VPN connection reconnects on its own.
 
 :::info
-Release tags publish multi-architecture images to Docker Hub and GHCR. These steps cover updating a copy built from source.
+Release tags publish multi-architecture (`amd64` and `arm64`) images to [Docker Hub](https://hub.docker.com/r/mrjackyliang/transmission-vpn) (`mrjackyliang/transmission-vpn`) and GHCR (`ghcr.io/mrjackyliang/transmission-vpn`). Pin a specific release tag instead of `latest` if you prefer controlled upgrades.
 :::
 
-### Upgrade the old state layout
+### Upgrade the Old State Layout
 
 Older images kept app state under `/data`, with the database and key below `app/`. Stop the container before changing mounts.
 
@@ -89,9 +108,9 @@ sudo tar -czpf transmission-vpn-config.tar.gz -C ./config .
 docker compose start app
 ```
 
-### With the Default Named Volume
+### With a Named Volume
 
-When `/config` uses the Compose file's named volume, archive it through a one-off container from the same image:
+When `/config` uses a Compose named volume, archive it through a one-off container from the same image:
 
 ```bash
 docker compose stop app
@@ -115,7 +134,7 @@ sudo tar -xzpf transmission-vpn-config.tar.gz -C ./config
 docker compose up --detach
 ```
 
-### Into the Default Named Volume
+### Into a Named Volume
 
 ```bash
 docker compose down
