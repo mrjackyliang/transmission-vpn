@@ -533,7 +533,7 @@ func (server *Server) routes() http.Handler {
 	)
 	multiplexer.HandleFunc(
 		"GET /api/v1/backup/imports/source-directories",
-		server.requireSession(true, server.handleListImportSourceDirectories),
+		server.requireSession(false, server.handleListImportSourceDirectories),
 	)
 	multiplexer.HandleFunc(
 		"POST /api/v1/backup/imports",

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"github.com/mrjackyliang/transmission-vpn/apps/transmission/control-api/internal/storage"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -694,5 +695,51 @@ func TestBackupExportFolderConflictsForceOwnFolders(testingObject *testing.T) {
 	})
 	if !strings.Contains(keeping["/data/downloads"], "contains the Shows profile") {
 		testingObject.Fatalf("a kept profile's folder was ignored: %v", keeping)
+	}
+}
+
+// TestListImportSourceDirectoriesWithoutCSRFHeader verifies GET folder browsing succeeds without X-CSRF-Token.
+func TestListImportSourceDirectoriesWithoutCSRFHeader(testingObject *testing.T) {
+	server, cookies, _ := newClaimedTestServer(testingObject)
+	sourceRoot := testingObject.TempDir()
+	childPath := filepath.Join(sourceRoot, "old-config")
+	if err := os.Mkdir(childPath, 0o700); err != nil {
+		testingObject.Fatalf("create child directory: %v", err)
+	}
+
+	target := "/api/v1/backup/imports/source-directories?path=" + url.QueryEscape(sourceRoot)
+
+	unauthenticated := performRequest(
+		testingObject,
+		server,
+		http.MethodGet,
+		target,
+		"",
+		nil,
+		"",
+	)
+	if unauthenticated.Code != http.StatusUnauthorized {
+		testingObject.Fatalf("unauthenticated GET status = %d, want 401", unauthenticated.Code)
+	}
+
+	response := performRequest(
+		testingObject,
+		server,
+		http.MethodGet,
+		target,
+		"",
+		cookies,
+		"",
+	)
+	if response.Code != http.StatusOK {
+		testingObject.Fatalf("authenticated GET without CSRF header status = %d, want 200: %s", response.Code, response.Body.String())
+	}
+
+	var payload struct {
+		Directory importSourceDirectoryResponse `json:"directory"`
+	}
+	decodeBody(testingObject, response, &payload)
+	if len(payload.Directory.Directories) != 1 || payload.Directory.Directories[0].Name != "old-config" {
+		testingObject.Fatalf("listed directories = %#v, want [old-config]", payload.Directory.Directories)
 	}
 }

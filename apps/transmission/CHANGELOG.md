@@ -1,5 +1,14 @@
 # transmission-vpn-app-transmission
 
+## 2.4.12 - 2027-01-02
+
+### UPDATED
+- Nova and Docusaurus preset to 0.71.2, Vite to 8.4.6, and Vitest to 4.1.12, with the local web dev server binding to loopback by default and refreshed publish workflow and license copyright years.
+- Documentation for Docker image installation, updates, backups, and web proxy setup.
+
+### FIXED
+- Backup import folder browsing (GET /api/v1/backup/imports/source-directories) no longer requires a CSRF header on read-only authenticated requests, preventing 403 errors in the source folder picker.
+
 ## 2.4.11 - 2026-12-26
 
 ### UPDATED
